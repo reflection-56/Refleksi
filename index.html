@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAY YES OR SAY NO? — Your Choice, Your Boundaries!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top left, #1e1b4b, #0f172a 55%, #020617 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Smooth Fade & Slide Animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); }
+      50% { box-shadow: 0 0 22px 4px rgba(99, 102, 241, 0.25); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-stage {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .btn-glow {
+      animation: pulseGlow 2.5s infinite;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .glass-subcard {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    /* Custom Option Button Styling */
+    .option-btn {
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(129, 140, 248, 0.7);
+      background: rgba(51, 65, 85, 0.85);
+    }
+    .option-btn.selected {
+      border-color: #6366f1;
+      background: rgba(79, 70, 229, 0.28);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.45);
+    }
+    .option-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* WhatsApp Chat Bubble Tail */
+    .chat-bubble-left {
+      position: relative;
+      border-top-left-radius: 4px;
+    }
+    .chat-bubble-right {
+      position: relative;
+      border-top-right-radius: 4px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- Top Navigation / Header Bar -->
+  <header class="w-full border-b border-slate-800/80 bg-slate-950/60 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="confirmResetToHome()">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-rose-500 flex items-center justify-center text-white font-bold shadow-lg">
+          <i class="fa-solid fa-shield-heart text-sm"></i>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-sm sm:text-base tracking-tight bg-gradient-to-r from-indigo-300 via-white to-rose-300 bg-clip-text text-transparent block leading-none">
+            SAY YES OR SAY NO?
+          </span>
+          <span class="text-[11px] text-slate-400 font-medium">Your Choice, Your Boundaries!</span>
+        </div>
+      </div>
+
+      <!-- Share Link Button Always Accessible -->
+      <div class="flex items-center gap-2">
+        <button onclick="shareGameLink()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition active:scale-95">
+          <i class="fa-solid fa-share-nodes text-indigo-400"></i>
+          <span class="hidden sm:inline">Bagikan Link</span>
+          <span class="sm:hidden">Share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Level Stepper Bar (Visible during gameplay) -->
+    <div id="levelProgressHeader" class="hidden border-t border-slate-800/60 bg-slate-900/50 py-2 px-4">
+      <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-1" id="levelStepsContainer">
+          <!-- Populated dynamically by JS -->
+        </div>
+        <div class="text-xs font-semibold text-slate-300 whitespace-nowrap pl-2">
+          <span id="headerLevelBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Level 1/5</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+
+    <!-- ========================================== -->
+    <!-- 1. START SCREEN                            -->
+    <!-- ========================================== -->
+    <section id="startScreen" class="animate-stage">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+        <!-- Decorative Ambient Blur -->
+        <div class="absolute -top-24 -right-24 w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-rose-600/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 text-center max-w-2xl mx-auto">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 text-xs font-semibold mb-5">
+            <i class="fa-solid fa-sparkles"></i>
+            <span>Interactive Branching Scenario Game • Layanan BK</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight mb-3">
+            SAY <span class="text-emerald-400">YES</span> OR SAY <span class="text-rose-400">NO</span>?
+          </h1>
+          <p class="text-lg sm:text-xl font-semibold text-indigo-200 mb-4">
+            Your Choice, Your Boundaries!
+          </p>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
+            Setiap keputusanmu memunculkan reaksi tak terduga dan konsekuensi nyata. Tidak ada jawaban instan "benar" atau "salah"—latihkan keberanianmu menjaga batasan diri tanpa kehilangan empati.
+          </p>
+
+          <!-- 3 Core Mechanics Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-left mb-8">
+            <div class="glass-subcard rounded-2xl p-4">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-2.5">
+                <i class="fa-solid fa-stopwatch text-lg"></i>
+              </div>
+              <h3 class="font-bold text-sm text-white mb-1">Limited Time (20s)</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">Waktu berpikir hanya 20 detik per keputusan. Jika habis, sistem otomatis memilih respons pasrah.</p>
+            </div>
+
+            <div class="glass-subcard rounded-2xl p-4">
+              <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center mb-2.5">
+                <i class="fa-solid fa-comment-dots text-lg"></i>
+              </div>
+              <h3 class="font-bold text-sm text-white mb-1">Unexpected Response</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">Karakter lain memberikan reaksi emosional tak terduga setelah keputusanmu dikunci.</p>
+            </div>
+
+            <div class="glass-subcard rounded-2xl p-4">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-2.5">
+                <i class="fa-solid fa-code-branch text-lg"></i>
+              </div>
+              <h3 class="font-bold text-sm text-white mb-1">Consequence System</h3>
+              <p class="text-xs text-slate-400 leading-relaxed">Pilihanmu bercabang menentukan situasi lanjutan, 4 aspek skor, hingga 3 Ending berbeda.</p>
+            </div>
+          </div>
+
+          <!-- Game Progression Preview -->
+          <div class="glass-subcard rounded-2xl p-4 sm:p-5 mb-8 text-left">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">Peta Perjalanan (5 Level)</span>
+              <span class="text-xs text-slate-400">Total Skor: 100 Poin</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+              <div class="flex items-center gap-2 text-slate-200">
+                <span class="w-5 h-5 rounded-full bg-slate-800 text-indigo-400 font-bold flex items-center justify-center text-xs">1</span>
+                <span>The Guilt Trap <span class="text-slate-400 text-xs">(Easy–Medium)</span></span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-200">
+                <span class="w-5 h-5 rounded-full bg-slate-800 text-indigo-400 font-bold flex items-center justify-center text-xs">2</span>
+                <span>The Fear of Rejection <span class="text-slate-400 text-xs">(Medium)</span></span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-200">
+                <span class="w-5 h-5 rounded-full bg-slate-800 text-indigo-400 font-bold flex items-center justify-center text-xs">3</span>
+                <span>The Emotional Manipulation <span class="text-slate-400 text-xs">(Med–Hard)</span></span>
+              </div>
+              <div class="flex items-center gap-2 text-slate-200">
+                <span class="w-5 h-5 rounded-full bg-slate-800 text-indigo-400 font-bold flex items-center justify-center text-xs">4</span>
+                <span>The Invisible Pressure <span class="text-slate-400 text-xs">(Hard)</span></span>
+              </div>
+              <div class="flex items-center gap-2 text-rose-300 font-semibold sm:col-span-2 mt-1 pt-2 border-t border-slate-800">
+                <span class="w-5 h-5 rounded-full bg-rose-500/20 text-rose-400 font-bold flex items-center justify-center text-xs"><i class="fa-solid fa-crown text-[10px]"></i></span>
+                <span>Level 5: THE HARDEST NO (Final Boss — 2 Stages + 3 Endings)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <button onclick="startGame()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-base shadow-xl btn-glow transition transform active:scale-95 flex items-center justify-center gap-2.5">
+              <i class="fa-solid fa-play"></i>
+              <span>Mulai Permainan</span>
+            </button>
+
+            <button onclick="shareGameLink()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-sm sm:text-base transition transform active:scale-95 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-link text-indigo-400"></i>
+              <span>Bagikan Link Game</span>
+            </button>
+          </div>
+
+          <!-- Shareable URL Box -->
+          <div class="mt-6 pt-5 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-users text-emerald-400"></i> Siap digunakan untuk simulasi individu maupun diskusi kelas (10 menit).</span>
+            <button onclick="openRulesModal()" class="text-indigo-400 hover:text-indigo-300 underline font-medium">Lihat Aspek Penilaian</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 2. GAMEPLAY SCREEN (LEVELS 1 - 5)          -->
+    <!-- ========================================== -->
+    <section id="gameplayScreen" class="hidden">
+      <!-- Timer Bar Card -->
+      <div id="timerCard" class="glass-card rounded-2xl p-3.5 sm:p-4 mb-4 flex items-center justify-between gap-4 transition-colors duration-300">
+        <div class="flex items-center gap-2.5">
+          <div id="timerIconBox" class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400 font-medium">Waktu Keputusan</div>
+            <div id="timerText" class="font-display font-extrabold text-base sm:text-lg text-emerald-400 leading-tight">20 detik</div>
+          </div>
+        </div>
+
+        <!-- Visual Countdown Progress Bar -->
+        <div class="flex-1 max-w-md">
+          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/70">
+            <div id="timerProgressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-200 ease-linear" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Stage Container -->
+      <div id="stageContainer" class="glass-card rounded-3xl p-5 sm:p-8 shadow-2xl">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. FINAL RESULT SCREEN                     -->
+    <!-- ========================================== -->
+    <section id="resultScreen" class="hidden">
+      <!-- Rendered dynamically by JS -->
+    </section>
+
+  </main>
+
+  <!-- Modal for Aspek Penilaian & Panduan Singkat -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl animate-pop border border-slate-700">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+          <i class="fa-solid fa-chart-pie text-indigo-400"></i>
+          <span>Sistem Penilaian & Aturan</span>
+        </h3>
+        <button onclick="closeRulesModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
+        Skor akhir mengukur keterampilan respons asertif selama simulasi (maksimal <strong>100 poin</strong>), bukan diagnosis psikologis atau label negatif.
+      </p>
+      <div class="space-y-2.5 mb-5 text-xs sm:text-sm">
+        <div class="glass-subcard p-3 rounded-xl flex justify-between items-center">
+          <span class="text-slate-200 font-medium"><i class="fa-solid fa-heart text-rose-400 mr-2"></i>Menghargai kebutuhan diri</span>
+          <span class="font-bold text-indigo-300">25 Poin</span>
+        </div>
+        <div class="glass-subcard p-3 rounded-xl flex justify-between items-center">
+          <span class="text-slate-200 font-medium"><i class="fa-solid fa-comments text-emerald-400 mr-2"></i>Komunikasi asertif</span>
+          <span class="font-bold text-indigo-300">25 Poin</span>
+        </div>
+        <div class="glass-subcard p-3 rounded-xl flex justify-between items-center">
+          <span class="text-slate-200 font-medium"><i class="fa-solid fa-feather text-amber-400 mr-2"></i>Mengelola rasa bersalah</span>
+          <span class="font-bold text-indigo-300">25 Poin</span>
+        </div>
+        <div class="glass-subcard p-3 rounded-xl flex justify-between items-center">
+          <span class="text-slate-200 font-medium"><i class="fa-solid fa-shield-halved text-sky-400 mr-2"></i>Mempertahankan batasan diri</span>
+          <span class="font-bold text-indigo-300">25 Poin</span>
+        </div>
+      </div>
+      <button onclick="closeRulesModal()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition">
+        Mengerti, Kembali
+      </button>
+    </div>
+  </div>
+
+  <!-- Confirmation Reset Modal (Replaces confirm()) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop border border-slate-700 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-3 text-xl">
+        <i class="fa-solid fa-rotate-left"></i>
+      </div>
+      <h3 class="font-display font-bold text-lg text-white mb-2">Kembali ke Halaman Awal?</h3>
+      <p class="text-xs sm:text-sm text-slate-300 mb-5">Progres level dan skor permainanmu saat ini akan diulang dari awal.</p>
+      <div class="flex gap-2.5">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+          Batal
+        </button>
+        <button onclick="resetGame()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm transition">
+          Ya, Ulangi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="w-full text-center py-4 px-4 text-xs text-slate-500 border-t border-slate-900/80">
+    SAY YES OR SAY NO? — Simulasi Edukatif Personal Boundaries & Komunikasi Asertif
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT GAME ENGINE                     -->
+  <!-- ========================================== -->
+  <script>
+    /**
+     * SCENARIO DATA STRUCTURE
+     * Lengkap untuk Level 1 - 4 (dengan seluruh cabang A, B, C -> Stage 2 -> Stage 3)
+     * dan Level 5 (Final Boss: Stage 1, Stage 2 Chat UI, Stage 3 Final Endings A/B/C).
+     *
+     * Skor per level (Max 20 poin per level -> Total 100 poin across 5 levels):
+     * Tiap level menyumbang poin ke 4 aspek:
+     * - selfRespect (Menghargai kebutuhan diri) -> max 5 per level (total 25)
+     * - assertiveComm (Komunikasi asertif) -> max 5 per level (total 25)
+     * - guiltMgmt (Mengelola rasa bersalah) -> max 5 per level (total 25)
+     * - boundaryKeep (Mempertahankan batasan diri) -> max 5 per level (total 25)
+     */
+    const GAME_LEVELS = [
+      // ==========================================
+      // LEVEL 1 — THE GUILT TRAP
+      // ==========================================
+      {
+        id: 1,
+        title: "LEVEL 1 — THE GUILT TRAP",
+        difficulty: "Easy–Medium",
+        difficultyColor: "emerald",
+        subtitle: "Ketika rasa bersalah membuatmu sulit menolak.",
+        learningFocus: "Self-respect",
+        characterName: "Sahabat Kuliah",
+        characterAvatar: "👩‍🎓",
+        situation: "Kamu sedang menyelesaikan tugas kuliah yang harus dikumpulkan besok pagi. Tiba-tiba sahabatmu meminta bantuan menyelesaikan tugasnya.",
+        dialogue: "“Tolong banget, cuma kamu yang bisa bantu aku. Kalau kamu nggak bantu, aku nggak tahu harus minta tolong ke siapa.”",
+        stage1Options: [
+          {
+            key: "A",
+            text: "Tetap membantu sampai selesai meskipun tugasmu terbengkalai.",
+            unexpectedResponse: "“Makasih banget! Berarti kamu bisa bantu aku sampai selesai, kan? Sekalian bagian kesimpulannya juga ya!”",
+            moodIcon: "😄",
+            nextOptions: [
+              {
+                key: "A1",
+                text: "Tetap mengerjakan semuanya sampai larut malam meski tugasmu sendiri berantakan.",
+                consequence: "Tugasmu sendiri tidak maksimal dan kamu kelelahan. Kamu belajar bahwa mengorbankan kewajiban diri demi menyenangkan teman justru merugikan dirimu.",
+                scores: { selfRespect: 1, assertiveComm: 1, guiltMgmt: 1, boundaryKeep: 1 }
+              },
+              {
+                key: "A2",
+                text: "Menjelaskan bahwa kamu hanya bisa membantu sebagian karena harus menyelesaikan tugasmu sendiri.",
+                consequence: "Meski sempat mengiyakan di awal, kamu berani mengoreksi batasanmu. Sahabatmu akhirnya memahami kondisimu.",
+                scores: { selfRespect: 4, assertiveComm: 4, guiltMgmt: 3, boundaryKeep: 4 }
+              }
+            ]
+          },
+          {
+            key: "B",
+            text: "Menolak dengan ketus bahwa tugasnya bukan tanggung jawabmu.",
+            unexpectedResponse: "“Oh, ya sudah. Kirain kamu mau bantu. Maaf deh kalau ganggu...”",
+            moodIcon: "😔",
+            nextOptions: [
+              {
+                key: "B1",
+                text: "Mengubah keputusan dan langsung mengambil alih tugasnya karena merasa bersalah.",
+                consequence: "Rasa bersalah membuatmu menarik kembali batasanmu secara ekstrem dan kembali mengabaikan tugasmu sendiri.",
+                scores: { selfRespect: 1, assertiveComm: 1, guiltMgmt: 1, boundaryKeep: 1 }
+              },
+              {
+                key: "B2",
+                text: "Menjelaskan penolakan dengan lebih tenang dan empatik bahwa kamu juga sedang mengejar tenggat tugas.",
+                consequence: "Kamu tetap menjaga batasanmu tanpa menyakiti perasaan teman. Penolakan yang jelas namun hangat jauh lebih efektif.",
+                scores: { selfRespect: 4, assertiveComm: 4, guiltMgmt: 4, boundaryKeep: 4 }
+              }
+            ]
+          },
+          {
+            key: "C",
+            text: "Menjelaskan kondisimu dan menawarkan bantuan sebatas kemampuan serta waktu yang ada.",
+            unexpectedResponse: "“Kalau begitu, boleh bantu aku menjelaskan bagian yang sulit saja selama 15 menit?”",
+            moodIcon: "🙂",
+            nextOptions: [
+              {
+                key: "C1",
+                text: "Menyetujui bantuan singkat sesuai waktu yang tersedia lalu kembali fokus ke tugasmu.",
+                consequence: "Sempurna! Kamu membantu sahabatmu secara sehat tanpa mengorbankan tanggung jawab utamamu sendiri.",
+                scores: { selfRespect: 5, assertiveComm: 5, guiltMgmt: 5, boundaryKeep: 5 }
+              },
+              {
+                key: "C2",
+                text: "Tidak tega melihatnya bingung, lalu akhirnya mengambil alih seluruh tugasnya.",
+                consequence: "Niat awalmu sudah asertif, tetapi kamu kembali terjebak rasa tidak tega sehingga batas yang kamu buat runtuh.",
+                scores: { selfRespect: 2, assertiveComm: 3, guiltMgmt: 2, boundaryKeep: 2 }
+              }
+            ]
+          }
+        ],
+        coreLesson: "Membantu orang lain harus tetap mempertimbangkan kapasitas dan tanggung jawab diri sendiri (Self-respect)."
+      },
+
+      // ==========================================
+      // LEVEL 2 — THE FEAR OF REJECTION
+      // ==========================================
+      {
+        id: 2,
+        title: "LEVEL 2 — THE FEAR OF REJECTION",
+        difficulty: "Medium",
+        difficultyColor: "amber",
+        subtitle: "Ketika kamu takut kehilangan penerimaan orang lain.",
+        learningFocus: "Self-confidence",
+        characterName: "Teman Satu Circle",
+        characterAvatar: "🧑‍🤝‍🧑",
+        situation: "Teman-temanmu mengajakmu mengikuti kegiatan yang sebenarnya bertentangan dengan nilai dan prinsip pribadimu.",
+        dialogue: "“Ayolah, jangan sok beda sendiri. Kalau kamu nggak ikut, nanti kita jadi nggak seru dan kamu ketinggalan!”",
+        stage1Options: [
+          {
+            key: "A",
+            text: "Mengikuti ajakan mereka agar tetap diterima dan tidak dianggap aneh.",
+            unexpectedResponse: "“Nah, gitu dong! Aku tahu kamu pasti ikut. Besok-besok kita lakuin yang lebih menantang lagi ya!”",
+            moodIcon: "😏",
+            nextOptions: [
+              {
+                key: "A1",
+                text: "Terus mengikuti kemauan kelompok meski hatimu merasa tidak nyaman dan gelisah.",
+                consequence: "Kamu diterima secara semu oleh kelompok, tetapi kehilangan rasa percaya diri karena mengkhianati prinsipmu sendiri.",
+                scores: { selfRespect: 1, assertiveComm: 1, guiltMgmt: 2, boundaryKeep: 1 }
+              },
+              {
+                key: "A2",
+                text: "Menyadari ketidaknyamananmu, lalu pamit undur diri dengan jujur sebelum kegiatan berlanjut.",
+                consequence: "Meskipun sempat ragu, keberanianmu berhenti di tengah tekanan membuktikan bahwa prinsipmu tetap berharga.",
+                scores: { selfRespect: 4, assertiveComm: 3, guiltMgmt: 4, boundaryKeep: 4 }
+              }
+            ]
+          },
+          {
+            key: "B",
+            text: "Menolak dengan nada kesal dan langsung menjauh dari kelompok tanpa penjelasan.",
+            unexpectedResponse: "“Lah, kok jadi marah? Kita kan cuma ngajak, santai aja kali!”",
+            moodIcon: "🤨",
+            nextOptions: [
+              {
+                key: "B1",
+                text: "Mengklarifikasi dengan tenang bahwa kamu tidak marah, hanya saja kegiatan itu tidak sesuai prinsipmu.",
+                consequence: "Kamu berhasil meredakan salah paham sekaligus menegaskan batasan tanpa memutus hubungan secara impulsif.",
+                scores: { selfRespect: 4, assertiveComm: 4, guiltMgmt: 4, boundaryKeep: 4 }
+              },
+              {
+                key: "B2",
+                text: "Memutus komunikasi dan menghindari mereka sepenuhnya karena takut disalahpahami.",
+                consequence: "Kamu terhindar dari tekanan, tetapi reaksi defensif membuat komunikasi menjadi kaku dan penuh jarak.",
+                scores: { selfRespect: 3, assertiveComm: 1, guiltMgmt: 2, boundaryKeep: 3 }
+              }
+            ]
+          },
+          {
+            key: "C",
+            text: "Menyampaikan bahwa kamu menghargai ajakan mereka, tetapi tidak nyaman mengikuti kegiatan tersebut.",
+            unexpectedResponse: "“Hmm, kamu sekarang jadi banyak aturan, ya? Santai dikit kenapa sih?”",
+            moodIcon: "😒",
+            nextOptions: [
+              {
+                key: "C1",
+                text: "“Aku bukan bermaksud mengatur kalian. Aku hanya punya prinsip yang ingin aku jaga, kita tetap bisa kumpul di acara lain.”",
+                consequence: "Luar biasa! Kamu tetap percaya diri pada prinsipmu tanpa menghakimi pilihan teman-temanmu.",
+                scores: { selfRespect: 5, assertiveComm: 5, guiltMgmt: 5, boundaryKeep: 5 }
+              },
+              {
+                key: "C2",
+                text: "“Ya sudah, terserah kalian. Aku nggak peduli sama kalian lagi.”",
+                consequence: "Pernyataan defensif di akhir membuat pesan asertifmu berubah menjadi konflik emosional yang tidak perlu.",
+                scores: { selfRespect: 3, assertiveComm: 2, guiltMgmt: 2, boundaryKeep: 3 }
+              }
+            ]
+          }
+        ],
+        coreLesson: "Penerimaan sosial yang sehat tidak pernah menuntutmu untuk mengorbankan prinsip pribadi (Self-confidence)."
+      },
+
+      // ==========================================
+      // LEVEL 3 — THE EMOTIONAL MANIPULATION
+      // ==========================================
+      {
+        id: 3,
+        title: "LEVEL 3 — THE EMOTIONAL MANIPULATION",
+        difficulty: "Medium–Hard",
+        difficultyColor: "orange",
+        subtitle: "Ketika rasa bersalah digunakan untuk memengaruhi keputusanmu.",
+        learningFocus: "Emotional boundaries",
+        characterName: "Sahabat Dekat",
+        characterAvatar: "🥺",
+        situation: "Sahabatmu meminta kamu menggantikannya menjadi panitia sebuah acara mendadak. Padahal, kamu sudah memiliki agenda pribadi yang penting.",
+        dialogue: "“Aku kira kamu sahabat yang bisa diandalkan. Kalau kamu benar-benar peduli sama aku, harusnya kamu mau bantu.”",
+        stage1Options: [
+          {
+            key: "A",
+            text: "Menerima permintaannya demi membuktikan bahwa kamu adalah teman yang baik.",
+            unexpectedResponse: "“Aku tahu kamu nggak akan mengecewakanku. Makasih ya, nanti tolong urus juga laporan pertanggungjawabannya!”",
+            moodIcon: "😌",
+            nextOptions: [
+              {
+                key: "A1",
+                text: "Membatalkan agendamu sendiri dan menanggung semua tugas kepanitiaan tersebut.",
+                consequence: "Kamu membiarkan definisi 'teman baik' ditentukan oleh kepatuhanmu memenuhi tuntutan orang lain.",
+                scores: { selfRespect: 1, assertiveComm: 1, guiltMgmt: 1, boundaryKeep: 1 }
+              },
+              {
+                key: "A2",
+                text: "Menolak tambahan tugas laporan dan menegaskan bahwa kamu hanya bisa membantu koordinasi awal.",
+                consequence: "Kamu mulai sadar dari jebakan manipulasi dan berusaha membatasi dampak yang lebih jauh.",
+                scores: { selfRespect: 3, assertiveComm: 3, guiltMgmt: 3, boundaryKeep: 3 }
+              }
+            ]
+          },
+          {
+            key: "B",
+            text: "Mengatakan bahwa dia manipulatif dan tidak pantas menjadi temanmu.",
+            unexpectedResponse: "“Kok kamu jadi kasar begitu? Aku cuma minta tolong ke sahabat sendiri, malah dituduh macam-macam!”",
+            moodIcon: "😠",
+            nextOptions: [
+              {
+                key: "B1",
+                text: "Menarik napas, meminta maaf atas kata-kata kasar, lalu fokus menjelaskan bahwa kamu sudah punya agenda.",
+                consequence: "Kamu mengendalikan emosi dan mengembalikan fokus pembicaraan pada batasan waktu, bukan serangan personal.",
+                scores: { selfRespect: 4, assertiveComm: 3, guiltMgmt: 4, boundaryKeep: 4 }
+              },
+              {
+                key: "B2",
+                text: "Terlibat perdebatan panjang saling menyalahkan siapa yang paling egois.",
+                consequence: "Konflik melebar tanpa solusi. Menyerang balik secara agresif berbeda dengan bersikap asertif.",
+                scores: { selfRespect: 2, assertiveComm: 1, guiltMgmt: 1, boundaryKeep: 2 }
+              }
+            ]
+          },
+          {
+            key: "C",
+            text: "Menjelaskan bahwa kamu peduli padanya, tetapi tidak bisa memenuhi semua permintaannya.",
+            unexpectedResponse: "“Oh, berarti sekarang aku nggak bisa mengandalkan kamu lagi kalau lagi susah?”",
+            moodIcon: "😢",
+            nextOptions: [
+              {
+                key: "C1",
+                text: "“Aku tetap peduli sama kamu sebagai sahabat, tetapi kali ini aku memang sudah punya agenda yang tidak bisa ditinggalkan.”",
+                consequence: "Sangat matang! Kamu memisahkan antara rasa peduli (empati) dengan kewajiban menuruti semua keinginan teman.",
+                scores: { selfRespect: 5, assertiveComm: 5, guiltMgmt: 5, boundaryKeep: 5 }
+              },
+              {
+                key: "C2",
+                text: "“Ya sudah, aku bantu saja deh. Aku nggak mau kamu kecewa sama aku.”",
+                consequence: "Kalimat pancingan emosional berhasil membuatmu goyah dan mengorbankan jadwal pentingmu sendiri.",
+                scores: { selfRespect: 2, assertiveComm: 2, guiltMgmt: 1, boundaryKeep: 1 }
+              }
+            ]
+          }
+        ],
+        coreLesson: "Empati berarti memahami perasaan orang lain, bukan kewajiban memenuhi semua permintaannya (Emotional boundaries)."
+      },
+
+      // ==========================================
+      // LEVEL 4 — THE INVISIBLE PRESSURE
+      // ==========================================
+      {
+        id: 4,
+        title: "LEVEL 4 — THE INVISIBLE PRESSURE",
+        difficulty: "Hard",
+        difficultyColor: "rose",
+        subtitle: "Ketika kamu merasa bertanggung jawab atas semuanya.",
+        learningFocus: "Assertive communication",
+        characterName: "Anggota Kelompok",
+        characterAvatar: "💼",
+        situation: "Kamu sedang mengerjakan tugas kelompok besar. Sebagian besar pekerjaan selalu dilimpahkan kepadamu karena teman-teman menganggapmu paling rapi dan mampu.",
+        dialogue: "“Kamu kan lebih teliti dan pintar. Daripada hasilnya berantakan dan nilai kita jelek, mending kamu saja yang kerjakan.”",
+        stage1Options: [
+          {
+            key: "A",
+            text: "Mengambil alih seluruh pekerjaan agar nilai kelompok tetap bagus dan cepat selesai.",
+            unexpectedResponse: "“Nah, kalau kamu yang pegang, kita tenang. Bagian presentasi dan revisi nanti juga sekalian ya!”",
+            moodIcon: "😎",
+            nextOptions: [
+              {
+                key: "A1",
+                text: "Mengerjakan seluruh tugas sendirian sambil memendam rasa kesal dalam hati.",
+                consequence: "Kamu menanggung beban orang lain sendirian (over-functioning) sementara anggota lain tidak belajar bertanggung jawab.",
+                scores: { selfRespect: 1, assertiveComm: 1, guiltMgmt: 2, boundaryKeep: 1 }
+              },
+              {
+                key: "A2",
+                text: "Menolak tambahan bagian presentasi dan meminta anggota lain yang mempresentasikan hasilnya.",
+                consequence: "Kamu mulai menarik garis batas agar beban kelompok tidak 100% bertumpu di pundakmu.",
+                scores: { selfRespect: 3, assertiveComm: 4, guiltMgmt: 3, boundaryKeep: 3 }
+              }
+            ]
+          },
+          {
+            key: "B",
+            text: "Membiarkan tugas terbengkalai tanpa komunikasi sebagai bentuk protes diam-diam.",
+            unexpectedResponse: "“Kok tugasnya belum jalan sama sekali? Kamu kan yang biasanya ngatur, kok malah nggak tanggung jawab?”",
+            moodIcon: "😤",
+            nextOptions: [
+              {
+                key: "B1",
+                text: "Menjelaskan bahwa tugas ini tanggung jawab bersama, lalu mengajak membagi bagian secara adil sekarang.",
+                consequence: "Kamu mengubah protes pasif menjadi komunikasi asertif yang konstruktif demi keadilan tim.",
+                scores: { selfRespect: 4, assertiveComm: 4, guiltMgmt: 4, boundaryKeep: 4 }
+              },
+              {
+                key: "B2",
+                text: "Tetap diam dan membiarkan kelompok gagal agar mereka merasakan akibatnya.",
+                consequence: "Sikap pasif-agresif justru ikut merugikan nilaimu sendiri tanpa melatih komunikasi yang sehat.",
+                scores: { selfRespect: 2, assertiveComm: 1, guiltMgmt: 2, boundaryKeep: 2 }
+              }
+            ]
+          },
+          {
+            key: "C",
+            text: "Membagi ulang pekerjaan secara adil dan menentukan tenggat waktu untuk setiap anggota.",
+            unexpectedResponse: "“Tapi kita semua lagi sibuk kegiatan lain. Bisa nggak kamu bantu kerjain bagian inti yang agak banyak?”",
+            moodIcon: "😅",
+            nextOptions: [
+              {
+                key: "C1",
+                text: "Menegaskan bahwa semua orang sama-sama sibuk, sehingga setiap anggota wajib menyelesaikan porsinya masing-masing.",
+                consequence: "Tegas, adil, dan profesional! Kamu menetapkan struktur tanggung jawab bersama tanpa mengambil alih kewajiban orang lain.",
+                scores: { selfRespect: 5, assertiveComm: 5, guiltMgmt: 5, boundaryKeep: 5 }
+              },
+              {
+                key: "C2",
+                text: "Mengambil kembali sebagian besar pekerjaan agar kelompok tidak mengalami masalah.",
+                consequence: "Negosiasi yang sudah berjalan baik kembali melemah karena kamu tidak tega menghadapi keluhan tim.",
+                scores: { selfRespect: 2, assertiveComm: 3, guiltMgmt: 2, boundaryKeep: 2 }
+              }
+            ]
+          }
+        ],
+        coreLesson: "Menetapkan batas tanggung jawab bersama mencegah kelelahan dan melatih keadilan dalam tim (Assertive communication)."
+      }
+    ];
+
+    /**
+     * LEVEL 5 — THE HARDEST NO (FINAL BOSS)
+     * Memiliki 2 Stage Keputusan (Stage 1: SAY NO, Stage 2: STAND YOUR GROUND) + Stage 3: FINAL CONSEQUENCE (Ending A, B, C)
+     */
+    const LEVEL_5_BOSS = {
+      id: 5,
+      title: "LEVEL 5 — THE HARDEST NO (FINAL BOSS)",
+      difficulty: "Very Hard",
+      subtitle: "Mengatakan tidak itu sulit, tetapi mempertahankan keputusan saat orang lain kecewa adalah ujian sesungguhnya.",
+      stage1: {
+        badge: "Stage 1 — SAY NO",
+        tagline: "Berani menyampaikan batasan diri.",
+        situation: "Kamu sudah berusaha memperbaiki kebiasaan people pleasing. Kali ini sahabatmu meminta bantuan untuk kegiatan yang sangat penting baginya. Namun, kamu sedang kelelahan fisik maupun mental dan memiliki urusan pribadi yang harus diselesaikan.",
+        dialogue: "“Aku benar-benar butuh bantuanmu. Kamu bisa bantu aku kali ini, kan?”",
+        options: [
+          {
+            key: "A",
+            text: "Mengiyakan permintaannya karena tidak tega menolak.",
+            scores: { selfRespect: 0, assertiveComm: 1, guiltMgmt: 0, boundaryKeep: 0 }
+          },
+          {
+            key: "B",
+            text: "Menolak dengan mengatakan bahwa aku sedang kelelahan dan membutuhkan waktu untuk diriku sendiri.",
+            scores: { selfRespect: 3, assertiveComm: 3, guiltMgmt: 2, boundaryKeep: 2 }
+          },
+          {
+            key: "C",
+            text: "Mengatakan iya dulu, tetapi berharap dia mengerti kalau aku sebenarnya tidak sanggup.",
+            scores: { selfRespect: 1, assertiveComm: 0, guiltMgmt: 1, boundaryKeep: 0 }
+          },
+          {
+            key: "D",
+            text: "Menolak dengan ketus bahwa aku tidak mau terus-menerus dimanfaatkan.",
+            scores: { selfRespect: 2, assertiveComm: 0, guiltMgmt: 1, boundaryKeep: 2 }
+          }
+        ]
+      },
+      stage2: {
+        badge: "Stage 2 — STAND YOUR GROUND",
+        tagline: "Bisakah kamu mempertahankan keputusan ketika temanmu kecewa?",
+        friendName: "Best Friend",
+        friendStatus: "Online now",
+        chatMessagesByStage1: {
+          "A": "Makasih banget ya! Padahal aku kira kamu bakal nolak. Untung kamu selalu ada buat aku kapan pun aku butuh.",
+          "B": "Ya sudah, nggak apa-apa. Aku cuma berharap kamu bisa ada buat aku seperti aku selalu ada buat kamu.",
+          "C": "Oke sip, berarti fix kamu bantu aku full hari ini ya! Jangan sampai batal soalnya aku cuma ngandelin kamu.",
+          "D": "Kok kamu ngomongnya gitu sih? Aku nggak pernah bermaksud manfaatin kamu. Ya sudah kalau kamu anggap aku begitu."
+        },
+        reflectionPrompt: "Pesan baru diterima... Kamu mulai merasa bersalah dan takut hubungan pertemanan kalian berubah.",
+        options: [
+          {
+            key: "A",
+            text: "Mengubah keputusan dan menerima permintaannya agar dia tidak kecewa.",
+            scores: { selfRespect: 0, assertiveComm: 0, guiltMgmt: 0, boundaryKeep: 0 }
+          },
+          {
+            key: "B",
+            text: "Mengabaikan pesannya dan menghilang karena tidak mau berurusan dengan perasaannya.",
+            scores: { selfRespect: 1, assertiveComm: 0, guiltMgmt: 1, boundaryKeep: 1 }
+          },
+          {
+            key: "C",
+            text: "Mengakui perasaannya, tetapi tetap menjelaskan dengan hangat bahwa aku tidak bisa membantu kali ini.",
+            scores: { selfRespect: 2, assertiveComm: 2, guiltMgmt: 3, boundaryKeep: 3 }
+          },
+          {
+            key: "D",
+            text: "Meminta maaf berkali-kali dan mencari cara lain agar dia tidak marah meski harus mengorbankan waktuku.",
+            scores: { selfRespect: 0, assertiveComm: 1, guiltMgmt: 0, boundaryKeep: 0 }
+          }
+        ]
+      }
+    };
+
+    /**
+     * GAME STATE
+     */
+    let gameState = {
+      currentLevelIndex: 0, // 0..3 for Level 1-4, 4 for Level 5
+      currentStage: "STAGE_1", // STAGE_1, STAGE_2_REACTION, STAGE_3_NEXT_MOVE, BOSS_STAGE_1, BOSS_STAGE_2
+      selectedOptionKey: null,
+      level1to4BranchKey: null, // 'A', 'B', or 'C'
+      bossStage1Choice: null,
+      bossStage2Choice: null,
+      timerInterval: null,
+      timeLeft: 20,
+      isLocked: false,
+      scores: {
+        selfRespect: 0,   // Max 25
+        assertiveComm: 0, // Max 25
+        guiltMgmt: 0,     // Max 25
+        boundaryKeep: 0   // Max 25
+      },
+      history: [] // Log of player decisions
+    };
+
+    /**
+     * UTILITY: TOAST NOTIFICATION (No alert() used!)
+     */
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+
+      const styles = {
+        success: "bg-emerald-950/95 border-emerald-500/60 text-emerald-200",
+        warning: "bg-amber-950/95 border-amber-500/60 text-amber-200",
+        danger: "bg-rose-950/95 border-rose-500/60 text-rose-200",
+        info: "bg-slate-900/95 border-indigo-500/60 text-indigo-200"
+      };
+
+      const icons = {
+        success: "fa-circle-check text-emerald-400",
+        warning: "fa-triangle-exclamation text-amber-400",
+        danger: "fa-clock text-rose-400",
+        info: "fa-circle-info text-indigo-400"
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-md text-xs sm:text-sm font-medium animate-pop ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} text-base"></i>
+        <span class="flex-1">${message}</span>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        toast.style.transition = "all 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    /**
+     * UTILITY: COPY TEXT TO CLIPBOARD (iFrame-safe using execCommand fallback)
+     */
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        textArea.style.top = "0";
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        const successful = document.execCommand("copy");
+        document.body.removeChild(textArea);
+
+        if (successful) {
+          showToast(successMsg, "success");
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg, "success"));
+        }
+      } catch (err) {
+        showToast("Gagal menyalin otomatis. Silakan salin URL dari address bar.", "warning");
+      }
+    }
+
+    function shareGameLink() {
+      const shareUrl = window.location.href;
+      copyTextToClipboard(
+        shareUrl,
+        "Link game berhasil disalin! Bagikan tautan ini ke responden atau grup kelas."
+      );
+    }
+
+    /**
+     * MODALS
+     */
+    function openRulesModal() {
+      document.getElementById("rulesModal").classList.remove("hidden");
+    }
+    function closeRulesModal() {
+      document.getElementById("rulesModal").classList.add("hidden");
+    }
+    function confirmResetToHome() {
+      if (!document.getElementById("startScreen").classList.contains("hidden")) return;
+      document.getElementById("resetModal").classList.remove("hidden");
+    }
+    function closeResetModal() {
+      document.getElementById("resetModal").classList.add("hidden");
+    }
+    function resetGame() {
+      closeResetModal();
+      stopTimer();
+      document.getElementById("gameplayScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("levelProgressHeader").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+    }
+
+    /**
+     * START / INITIALIZE GAME
+     */
+    function startGame() {
+      gameState = {
+        currentLevelIndex: 0,
+        currentStage: "STAGE_1",
+        selectedOptionKey: null,
+        level1to4BranchKey: null,
+        bossStage1Choice: null,
+        bossStage2Choice: null,
+        timerInterval: null,
+        timeLeft: 20,
+        isLocked: false,
+        scores: {
+          selfRespect: 0,
+          assertiveComm: 0,
+          guiltMgmt: 0,
+          boundaryKeep: 0
+        },
+        history: []
+      };
+
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.add("hidden");
+      document.getElementById("gameplayScreen").classList.remove("hidden");
+      document.getElementById("levelProgressHeader").classList.remove("hidden");
+
+      renderLevelStepper();
+      renderCurrentStage();
+    }
+
+    /**
+     * RENDER TOP STEPPER (Level 1 - 5)
+     */
+    function renderLevelStepper() {
+      const container = document.getElementById("levelStepsContainer");
+      const badge = document.getElementById("headerLevelBadge");
+      const currentLvl = gameState.currentLevelIndex + 1;
+
+      badge.textContent = currentLvl === 5 ? "FINAL BOSS (5/5)" : `Level ${currentLvl}/5`;
+      if (currentLvl === 5) {
+        badge.className = "px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold";
+      } else {
+        badge.className = "px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30";
+      }
+
+      let html = "";
+      for (let i = 1; i <= 5; i++) {
+        let barClass = "bg-slate-800";
+        if (i < currentLvl) barClass = "bg-emerald-500";
+        else if (i === currentLvl) barClass = i === 5 ? "bg-rose-500" : "bg-indigo-500";
+
+        html += `
+          <div class="flex-1 flex flex-col gap-1">
+            <div class="h-1.5 rounded-full ${barClass} transition-all duration-300"></div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    /**
+     * TIMER ENGINE (20 Seconds Countdown + Auto Default Option on Timeout)
+     */
+    function startTimer(onTimeoutCallback) {
+      stopTimer();
+      gameState.timeLeft = 20;
+      updateTimerUI();
+
+      gameState.timerInterval = setInterval(() => {
+        gameState.timeLeft -= 1;
+        updateTimerUI();
+
+        if (gameState.timeLeft <= 0) {
+          stopTimer();
+          showToast("Waktu Habis! Sistem otomatis memilih respons default.", "danger");
+          onTimeoutCallback();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const t = Math.max(0, gameState.timeLeft);
+      const pct = (t / 20) * 100;
+      const timerText = document.getElementById("timerText");
+      const progressBar = document.getElementById("timerProgressBar");
+      const iconBox = document.getElementById("timerIconBox");
+
+      if (!timerText || !progressBar) return;
+
+      timerText.textContent = `${t} detik`;
+      progressBar.style.width = `${pct}%`;
+
+      if (t > 10) {
+        timerText.className = "font-display font-extrabold text-base sm:text-lg text-emerald-400 leading-tight";
+        progressBar.className = "h-full rounded-full bg-emerald-500 transition-all duration-300 ease-linear";
+        iconBox.className = "w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold";
+      } else if (t > 5) {
+        timerText.className = "font-display font-extrabold text-base sm:text-lg text-amber-400 leading-tight";
+        progressBar.className = "h-full rounded-full bg-amber-500 transition-all duration-300 ease-linear";
+        iconBox.className = "w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold";
+      } else {
+        timerText.className = "font-display font-extrabold text-base sm:text-lg text-rose-400 leading-tight animate-pulse";
+        progressBar.className = "h-full rounded-full bg-rose-500 transition-all duration-300 ease-linear";
+        iconBox.className = "w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold animate-bounce";
+      }
+    }
+
+    /**
+     * MAIN STAGE RENDERER
+     */
+    function renderCurrentStage() {
+      const container = document.getElementById("stageContainer");
+      const timerCard = document.getElementById("timerCard");
+      gameState.selectedOptionKey = null;
+      gameState.isLocked = false;
+
+      // Check if Level 1-4 or Level 5 Boss
+      if (gameState.currentLevelIndex < 4) {
+        const levelData = GAME_LEVELS[gameState.currentLevelIndex];
+
+        if (gameState.currentStage === "STAGE_1") {
+          timerCard.classList.remove("hidden");
+          renderLevel1to4Stage1(container, levelData);
+          startTimer(() => handleLevel1to4Stage1Lock("A", true));
+        } else if (gameState.currentStage === "STAGE_2_REACTION") {
+          timerCard.classList.add("hidden");
+          stopTimer();
+          renderLevel1to4Stage2Reaction(container, levelData);
+        } else if (gameState.currentStage === "STAGE_3_NEXT_MOVE") {
+          timerCard.classList.remove("hidden");
+          renderLevel1to4Stage3NextMove(container, levelData);
+          const branchObj = levelData.stage1Options.find(o => o.key === gameState.level1to4BranchKey);
+          // Default on timeout is the more passive/less optimal sub-option
+          const defaultSubKey = branchObj.nextOptions[branchObj.nextOptions.length - 1].key;
+          startTimer(() => handleLevel1to4Stage3Lock(defaultSubKey, true));
+        } else if (gameState.currentStage === "STAGE_CONSEQUENCE") {
+          timerCard.classList.add("hidden");
+          stopTimer();
+          renderLevel1to4Consequence(container, levelData);
+        }
+      } else {
+        // LEVEL 5 FINAL BOSS
+        if (gameState.currentStage === "BOSS_STAGE_1") {
+          timerCard.classList.remove("hidden");
+          renderBossStage1(container);
+          startTimer(() => handleBossStage1Lock("A", true));
+        } else if (gameState.currentStage === "BOSS_STAGE_2") {
+          timerCard.classList.remove("hidden");
+          renderBossStage2(container);
+          startTimer(() => handleBossStage2Lock("A", true));
+        }
+      }
+    }
+
+    /**
+     * RENDER LEVEL 1-4: STAGE 1 (Choose Your Response)
+     */
+    function renderLevel1to4Stage1(container, level) {
+      const diffColors = {
+        emerald: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+        amber: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+        orange: "bg-orange-500/15 text-orange-300 border-orange-500/30",
+        rose: "bg-rose-500/15 text-rose-300 border-rose-500/30"
+      };
+
+      container.innerHTML = `
+        <div class="animate-stage">
+          <!-- Level Header -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-bold border ${diffColors[level.difficultyColor]}">
+              Difficulty: ${level.difficulty}
+            </span>
+            <span class="text-xs font-semibold text-indigo-300">
+              <i class="fa-solid fa-bullseye mr-1"></i>Fokus: ${level.learningFocus}
+            </span>
+          </div>
+
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white mb-1">${level.title}</h2>
+          <p class="text-xs sm:text-sm text-slate-400 italic mb-5">${level.subtitle}</p>
+
+          <!-- Situation Card -->
+          <div class="glass-subcard rounded-2xl p-4 sm:p-5 mb-5">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-1.5">Situasi Awal</div>
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-4">${level.situation}</p>
+
+            <!-- Character Speech Bubble -->
+            <div class="flex items-start gap-3 bg-slate-900/90 p-3.5 sm:p-4 rounded-2xl border border-slate-700/80">
+              <div class="w-10 h-10 rounded-full bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-xl shrink-0">
+                ${level.characterAvatar}
+              </div>
+              <div>
+                <div class="text-xs font-bold text-indigo-300 mb-0.5">${level.characterName}</div>
+                <p class="text-sm sm:text-base font-medium text-white">${level.dialogue}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 1 Options -->
+          <div class="mb-5">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+              Stage 1 — Choose Your Response
+            </div>
+            <div class="space-y-2.5" id="optionsList">
+              ${level.stage1Options.map(opt => `
+                <button type="button" id="optBtn_${opt.key}" onclick="selectOption('${opt.key}')"
+                  class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl glass-subcard flex items-start gap-3.5 cursor-pointer">
+                  <span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                    ${opt.key}
+                  </span>
+                  <span class="text-sm sm:text-base text-slate-100 leading-snug">${opt.text}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- Lock Decision Button -->
+          <button id="lockBtn" disabled onclick="handleLevel1to4Stage1Lock(gameState.selectedOptionKey, false)"
+            class="w-full py-3.5 sm:py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-lg">
+            <i class="fa-solid fa-lock"></i>
+            <span>Lock My Decision</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function selectOption(key) {
+      if (gameState.isLocked) return;
+      gameState.selectedOptionKey = key;
+
+      document.querySelectorAll(".option-btn").forEach(btn => btn.classList.remove("selected"));
+      const activeBtn = document.getElementById(`optBtn_${key}`);
+      if (activeBtn) activeBtn.classList.add("selected");
+
+      const lockBtn = document.getElementById("lockBtn");
+      if (lockBtn) lockBtn.disabled = false;
+    }
+
+    function handleLevel1to4Stage1Lock(chosenKey, isTimeout) {
+      if (gameState.isLocked) return;
+      if (!chosenKey) chosenKey = "A";
+
+      gameState.isLocked = true;
+      stopTimer();
+      gameState.level1to4BranchKey = chosenKey;
+
+      // Disable all buttons visually
+      document.querySelectorAll(".option-btn").forEach(btn => btn.disabled = true);
+      const lockBtn = document.getElementById("lockBtn");
+      if (lockBtn) {
+        lockBtn.disabled = true;
+        lockBtn.innerHTML = `<i class="fa-solid fa-check"></i> <span>Keputusan Terkunci (${chosenKey})</span>`;
+      }
+
+      setTimeout(() => {
+        gameState.currentStage = "STAGE_2_REACTION";
+        renderCurrentStage();
+      }, isTimeout ? 400 : 350);
+    }
+
+    /**
+     * RENDER LEVEL 1-4: STAGE 2 (Unexpected Response)
+     */
+    function renderLevel1to4Stage2Reaction(container, level) {
+      const chosenObj = level.stage1Options.find(o => o.key === gameState.level1to4BranchKey);
+
+      container.innerHTML = `
+        <div class="animate-stage">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-bold mb-4">
+            <i class="fa-solid fa-bolt"></i>
+            <span>Stage 2 — Unexpected Response</span>
+          </div>
+
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-4">Reaksi Karakter Setelah Keputusanmu</h3>
+
+          <!-- Player's Choice Recap -->
+          <div class="mb-4 flex justify-end">
+            <div class="max-w-md bg-indigo-600/30 border border-indigo-500/40 rounded-2xl p-3.5 text-right">
+              <div class="text-[11px] font-bold text-indigo-300 mb-1">Pilihanmu (${chosenObj.key})</div>
+              <p class="text-xs sm:text-sm text-slate-100">${chosenObj.text}</p>
+            </div>
+          </div>
+
+          <!-- Character's Unexpected Reaction -->
+          <div class="glass-subcard rounded-2xl p-5 border-l-4 border-l-rose-500 mb-6">
+            <div class="flex items-start gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-2xl shrink-0">
+                ${chosenObj.moodIcon}
+              </div>
+              <div>
+                <div class="text-xs font-bold text-rose-300 uppercase tracking-wider mb-1">
+                  Respons ${level.characterName}
+                </div>
+                <p class="text-base sm:text-lg font-semibold text-white leading-relaxed">
+                  ${chosenObj.unexpectedResponse}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="proceedToStage3()" class="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-lg">
+            <span>Hadapi Respons Lanjutan (Stage 3)</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function proceedToStage3() {
+      gameState.currentStage = "STAGE_3_NEXT_MOVE";
+      renderCurrentStage();
+    }
+
+    /**
+     * RENDER LEVEL 1-4: STAGE 3 (Your Next Move - Branching Follow-up)
+     */
+    function renderLevel1to4Stage3NextMove(container, level) {
+      const branchObj = level.stage1Options.find(o => o.key === gameState.level1to4BranchKey);
+
+      container.innerHTML = `
+        <div class="animate-stage">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold mb-3">
+            <i class="fa-solid fa-code-branch"></i>
+            <span>Stage 3 — Your Next Move (Cabang ${branchObj.key})</span>
+          </div>
+
+          <div class="glass-subcard rounded-2xl p-4 mb-5 border border-slate-700/80">
+            <div class="text-xs text-slate-400 mb-1">${level.characterName} berkata:</div>
+            <p class="text-sm sm:text-base font-semibold text-rose-200">${branchObj.unexpectedResponse}</p>
+          </div>
+
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+            Apa respons lanjutanmu sekarang?
+          </div>
+
+          <div class="space-y-2.5 mb-5">
+            ${branchObj.nextOptions.map(sub => `
+              <button type="button" id="optBtn_${sub.key}" onclick="selectOption('${sub.key}')"
+                class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl glass-subcard flex items-start gap-3.5 cursor-pointer">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 font-bold text-xs shrink-0 mt-0.5">
+                  ${sub.key}
+                </span>
+                <span class="text-sm sm:text-base text-slate-100 leading-snug">${sub.text}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <button id="lockBtn" disabled onclick="handleLevel1to4Stage3Lock(gameState.selectedOptionKey, false)"
+            class="w-full py-3.5 sm:py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-lg">
+            <i class="fa-solid fa-lock"></i>
+            <span>Lock My Final Move</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function handleLevel1to4Stage3Lock(subKey, isTimeout) {
+      if (gameState.isLocked) return;
+      const level = GAME_LEVELS[gameState.currentLevelIndex];
+      const branchObj = level.stage1Options.find(o => o.key === gameState.level1to4BranchKey);
+      const chosenSub = branchObj.nextOptions.find(s => s.key === subKey) || branchObj.nextOptions[branchObj.nextOptions.length - 1];
+
+      gameState.isLocked = true;
+      stopTimer();
+
+      // Add Scores
+      gameState.scores.selfRespect += chosenSub.scores.selfRespect;
+      gameState.scores.assertiveComm += chosenSub.scores.assertiveComm;
+      gameState.scores.guiltMgmt += chosenSub.scores.guiltMgmt;
+      gameState.scores.boundaryKeep += chosenSub.scores.boundaryKeep;
+
+      gameState.lastSubDecision = chosenSub;
+      gameState.history.push({
+        level: level.title,
+        choice: `${branchObj.key} -> ${chosenSub.key}`,
+        consequence: chosenSub.consequence
+      });
+
+      setTimeout(() => {
+        gameState.currentStage = "STAGE_CONSEQUENCE";
+        renderCurrentStage();
+      }, isTimeout ? 400 : 300);
+    }
+
+    /**
+     * RENDER LEVEL 1-4: CONSEQUENCE & LEARNING SUMMARY
+     */
+    function renderLevel1to4Consequence(container, level) {
+      const sub = gameState.lastSubDecision;
+      const earnedPts = sub.scores.selfRespect + sub.scores.assertiveComm + sub.scores.guiltMgmt + sub.scores.boundaryKeep;
+      const isGood = earnedPts >= 14;
+
+      container.innerHTML = `
+        <div class="animate-stage">
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${isGood ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}">
+              <i class="fa-solid ${isGood ? 'fa-seedling' : 'fa-compass'} mr-1"></i>
+              Konsekuensi Keputusan (${sub.key})
+            </span>
+            <span class="text-xs font-bold text-indigo-300">+${earnedPts} / 20 Poin</span>
+          </div>
+
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white mb-3">Dampak Pilihanmu</h3>
+
+          <div class="glass-subcard rounded-2xl p-4 sm:p-5 mb-4 border ${isGood ? 'border-emerald-500/30' : 'border-amber-500/30'}">
+            <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+              ${sub.consequence}
+            </p>
+          </div>
+
+          <div class="bg-indigo-950/60 border border-indigo-500/30 rounded-2xl p-4 mb-6 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0 mt-0.5">
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-indigo-300 uppercase tracking-wider mb-0.5">Pembelajaran Utama</div>
+              <p class="text-xs sm:text-sm text-indigo-100 leading-relaxed">${level.coreLesson}</p>
+            </div>
+          </div>
+
+          <button onclick="nextLevel()" class="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-lg">
+            <span>${gameState.currentLevelIndex === 3 ? 'Masuk ke FINAL BOSS (Level 5)' : `Lanjut ke Level ${gameState.currentLevelIndex + 2}`}</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function nextLevel() {
+      gameState.currentLevelIndex += 1;
+      renderLevelStepper();
+
+      if (gameState.currentLevelIndex < 4) {
+        gameState.currentStage = "STAGE_1";
+      } else {
+        gameState.currentStage = "BOSS_STAGE_1";
+      }
+      renderCurrentStage();
+    }
+
+    /**
+     * ==========================================
+     * LEVEL 5 — THE HARDEST NO (FINAL BOSS)
+     * ==========================================
+     */
+    function renderBossStage1(container) {
+      const boss = LEVEL_5_BOSS;
+      container.innerHTML = `
+        <div class="animate-stage">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+              <i class="fa-solid fa-crown mr-1"></i>FINAL BOSS • ${boss.difficulty}
+            </span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+              ${boss.stage1.badge}
+            </span>
+          </div>
+
+          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white mb-1">${boss.title}</h2>
+          <p class="text-xs sm:text-sm text-rose-300 font-medium mb-4">${boss.stage1.tagline}</p>
+
+          <div class="glass-subcard rounded-2xl p-4 sm:p-5 mb-5 border border-rose-500/20">
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-400 mb-1.5">Situasi Kritis</div>
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-4">${boss.stage1.situation}</p>
+
+            <div class="flex items-start gap-3 bg-slate-900/90 p-3.5 sm:p-4 rounded-2xl border border-slate-700/80">
+              <div class="w-10 h-10 rounded-full bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-xl shrink-0">
+                🫂
+              </div>
+              <div>
+                <div class="text-xs font-bold text-rose-300 mb-0.5">Sahabat Terdekatmu</div>
+                <p class="text-sm sm:text-base font-medium text-white">${boss.stage1.dialogue}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+            Apa responsmu?
+          </div>
+
+          <div class="space-y-2.5 mb-5">
+            ${boss.stage1.options.map(opt => `
+              <button type="button" id="optBtn_${opt.key}" onclick="selectOption('${opt.key}')"
+                class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl glass-subcard flex items-start gap-3.5 cursor-pointer">
+                <span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 text-rose-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                  ${opt.key}
+                </span>
+                <span class="text-sm sm:text-base text-slate-100 leading-snug">${opt.text}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <button id="lockBtn" disabled onclick="handleBossStage1Lock(gameState.selectedOptionKey, false)"
+            class="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-lg">
+            <i class="fa-solid fa-lock"></i>
+            <span>Lock My Decision</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function handleBossStage1Lock(chosenKey, isTimeout) {
+      if (gameState.isLocked) return;
+      if (!chosenKey) chosenKey = "A";
+
+      gameState.isLocked = true;
+      stopTimer();
+      gameState.bossStage1Choice = chosenKey;
+
+      const optObj = LEVEL_5_BOSS.stage1.options.find(o => o.key === chosenKey);
+      gameState.scores.selfRespect += optObj.scores.selfRespect;
+      gameState.scores.assertiveComm += optObj.scores.assertiveComm;
+      gameState.scores.guiltMgmt += optObj.scores.guiltMgmt;
+      gameState.scores.boundaryKeep += optObj.scores.boundaryKeep;
+
+      setTimeout(() => {
+        gameState.currentStage = "BOSS_STAGE_2";
+        renderCurrentStage();
+      }, isTimeout ? 400 : 350);
+    }
+
+    function renderBossStage2(container) {
+      const boss = LEVEL_5_BOSS;
+      const incomingMsg = boss.stage2.chatMessagesByStage1[gameState.bossStage1Choice];
+
+      container.innerHTML = `
+        <div class="animate-stage">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40">
+              ${boss.stage2.badge}
+            </span>
+            <span class="text-xs text-slate-400">Ujian Terakhir</span>
+          </div>
+
+          <h2 class="font-display text-lg sm:text-xl font-extrabold text-white mb-1">${boss.stage2.tagline}</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mb-4">${boss.stage2.reflectionPrompt}</p>
+
+          <!-- Realistic Messenger / WhatsApp Chat UI -->
+          <div class="rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 shadow-xl mb-5">
+            <!-- Chat Header -->
+            <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="relative">
+                  <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-white font-bold text-sm">
+                    BF
+                  </div>
+                  <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-900"></span>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-white leading-tight">${boss.stage2.friendName}</div>
+                  <div class="text-[11px] text-emerald-400 font-medium">${boss.stage2.friendStatus}</div>
+                </div>
+              </div>
+              <div class="text-slate-500 text-xs">
+                <i class="fa-solid fa-ellipsis-vertical"></i>
+              </div>
+            </div>
+
+            <!-- Chat Body -->
+            <div class="p-4 space-y-3 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px]">
+              <!-- Player's Stage 1 Bubble -->
+              <div class="flex justify-end">
+                <div class="chat-bubble-right max-w-[85%] bg-indigo-600 text-white px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm shadow">
+                  <div class="text-[10px] text-indigo-200 font-semibold mb-0.5">Kamu (Stage 1 - ${gameState.bossStage1Choice})</div>
+                  ${LEVEL_5_BOSS.stage1.options.find(o => o.key === gameState.bossStage1Choice).text}
+                </div>
+              </div>
+
+              <!-- Incoming Friend Reply Bubble -->
+              <div class="flex justify-start animate-pop">
+                <div class="chat-bubble-left max-w-[88%] bg-slate-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-2xl text-xs sm:text-sm shadow-md">
+                  <div class="text-[10px] text-rose-400 font-bold mb-1">Pesan baru diterima...</div>
+                  <p class="leading-relaxed">“${incomingMsg}”</p>
+                  <div class="text-[10px] text-slate-400 text-right mt-1">Baru saja</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+            Apa yang akan kamu lakukan sekarang?
+          </div>
+
+          <div class="space-y-2.5 mb-5">
+            ${boss.stage2.options.map(opt => `
+              <button type="button" id="optBtn_${opt.key}" onclick="selectOption('${opt.key}')"
+                class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl glass-subcard flex items-start gap-3.5 cursor-pointer">
+                <span class="w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 text-rose-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                  ${opt.key}
+                </span>
+                <span class="text-sm sm:text-base text-slate-100 leading-snug">${opt.text}</span>
+              </button>
+            `).join("")}
+          </div>
+
+          <button id="lockBtn" disabled onclick="handleBossStage2Lock(gameState.selectedOptionKey, false)"
+            class="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-lg">
+            <i class="fa-solid fa-lock"></i>
+            <span>Lock My Decision & Lihat Ending</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function handleBossStage2Lock(chosenKey, isTimeout) {
+      if (gameState.isLocked) return;
+      if (!chosenKey) chosenKey = "A";
+
+      gameState.isLocked = true;
+      stopTimer();
+      gameState.bossStage2Choice = chosenKey;
+
+      const optObj = LEVEL_5_BOSS.stage2.options.find(o => o.key === chosenKey);
+      gameState.scores.selfRespect += optObj.scores.selfRespect;
+      gameState.scores.assertiveComm += optObj.scores.assertiveComm;
+      gameState.scores.guiltMgmt += optObj.scores.guiltMgmt;
+      gameState.scores.boundaryKeep += optObj.scores.boundaryKeep;
+
+      setTimeout(() => {
+        renderFinalResultScreen();
+      }, isTimeout ? 400 : 350);
+    }
+
+    /**
+     * ==========================================
+     * FINAL RESULT SCREEN — YOUR BOUNDARY JOURNEY
+     * ==========================================
+     */
+    function determineEnding() {
+      const s1 = gameState.bossStage1Choice;
+      const s2 = gameState.bossStage2Choice;
+
+      // ENDING A — HEALTHY BOUNDARIES: B on Stage 1 and C on Stage 2 (or assertive refusal + assertive stand)
+      if ((s1 === "B" && s2 === "C") || (s1 === "D" && s2 === "C")) {
+        return {
+          code: "ENDING A",
+          title: "HEALTHY BOUNDARIES",
+          badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
+          cardBorder: "border-emerald-500/40",
+          icon: "🌿",
+          summary: "Kamu berhasil menyampaikan kebutuhan diri dan tetap mempertahankan keputusan dengan hangat meskipun temanmu menunjukkan kekecewaan.",
+          message: "“Hubungan yang sehat memberikan ruang bagi kedua pihak untuk memiliki kebutuhan dan batasan masing-masing.”"
+        };
+      }
+
+      // ENDING C — THE WALL OF SILENCE: Maintaining refusal by avoiding communication (B on Stage 2, or D + B)
+      if ((s1 === "B" || s1 === "D") && s2 === "B") {
+        return {
+          code: "ENDING C",
+          title: "THE WALL OF SILENCE",
+          badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/40",
+          cardBorder: "border-sky-500/40",
+          icon: "🧱",
+          summary: "Kamu berhasil mengatakan tidak dan menjaga waktumu, tetapi memilih menghindar sehingga komunikasi hubungan menjadi menggantung dan tidak jelas.",
+          message: "“Boundaries bukan tentang menjauh dari semua orang, tetapi tentang mengomunikasikan kebutuhan diri secara sehat.”"
+        };
+      }
+
+      // ENDING B — THE PEOPLE PLEASER LOOP: Giving in / apologizing excessively / saying yes despite exhaustion
+      return {
+        code: "ENDING B",
+        title: "THE PEOPLE PLEASER LOOP",
+        badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/40",
+        cardBorder: "border-amber-500/40",
+        icon: "🔄",
+        summary: "Kamu kembali mengabaikan kebutuhan diri sendiri demi menghindari rasa bersalah atau kekecewaan teman. Kelelahanmu pun belum terselesaikan.",
+        message: "“Menghindari kekecewaan orang lain tidak selalu berarti kamu sedang menjaga dirimu.”"
+      };
+    }
+
+    function renderFinalResultScreen() {
+      stopTimer();
+      document.getElementById("gameplayScreen").classList.add("hidden");
+      document.getElementById("levelProgressHeader").classList.add("hidden");
+      const resultSection = document.getElementById("resultScreen");
+      resultSection.classList.remove("hidden");
+
+      const ending = determineEnding();
+
+      // Clamp scores to max 25 per aspect
+      const sr = Math.min(25, gameState.scores.selfRespect);
+      const ac = Math.min(25, gameState.scores.assertiveComm);
+      const gm = Math.min(25, gameState.scores.guiltMgmt);
+      const bk = Math.min(25, gameState.scores.boundaryKeep);
+      const totalScore = sr + ac + gm + bk;
+
+      let interpretation = "";
+      let interpColor = "";
+      if (totalScore >= 80) {
+        interpretation = "Mampu menunjukkan respons asertif dalam sebagian besar situasi permainan. Kamu memiliki keseimbangan yang kuat antara empati dan perlindungan diri.";
+        interpColor = "text-emerald-300";
+      } else if (totalScore >= 60) {
+        interpretation = "Mulai memahami pentingnya batasan diri, tetapi masih perlu latihan saat menghadapi tekanan emosional atau rasa bersalah yang kuat.";
+        interpColor = "text-amber-300";
+      } else {
+        interpretation = "Perlu mengeksplorasi lebih jauh cara menghargai kebutuhan diri dan menghadapi tekanan sosial tanpa mengorbankan kesejahteraan pribadimu.";
+        interpColor = "text-rose-300";
+      }
+
+      const aspects = [
+        { label: "Menghargai kebutuhan diri", score: sr, icon: "fa-heart", color: "bg-rose-500" },
+        { label: "Komunikasi asertif", score: ac, icon: "fa-comments", color: "bg-emerald-500" },
+        { label: "Mengelola rasa bersalah", score: gm, icon: "fa-feather", color: "bg-amber-500" },
+        { label: "Mempertahankan batasan diri", score: bk, icon: "fa-shield-halved", color: "bg-indigo-500" }
+      ];
+
+      resultSection.innerHTML = `
+        <div class="animate-stage space-y-6">
+          <!-- Ending Card -->
+          <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border ${ending.cardBorder} text-center relative overflow-hidden">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-extrabold border ${ending.badgeColor} mb-4">
+              <span>${ending.code} • FINAL CONSEQUENCE</span>
+            </div>
+
+            <div class="text-5xl mb-3">${ending.icon}</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-2">${ending.title}</h2>
+            <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto leading-relaxed mb-5">
+              ${ending.summary}
+            </p>
+
+            <div class="glass-subcard rounded-2xl p-4 sm:p-5 max-w-xl mx-auto border border-slate-700/80">
+              <p class="text-sm sm:text-base font-semibold text-indigo-200 italic">
+                ${ending.message}
+              </p>
+            </div>
+          </div>
+
+          <!-- Score Breakdown Card -->
+          <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-800">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-400">Your Boundary Journey</div>
+                <h3 class="font-display text-xl font-bold text-white">Evaluasi Respons Asertif</h3>
+              </div>
+              <div class="flex items-baseline gap-1.5 bg-slate-900/90 px-4 py-2.5 rounded-2xl border border-slate-700 self-start sm:self-auto">
+                <span class="font-display text-3xl font-extrabold text-white">${totalScore}</span>
+                <span class="text-sm font-semibold text-slate-400">/ 100 Poin</span>
+              </div>
+            </div>
+
+            <!-- 4 Aspects Bars -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              ${aspects.map(asp => `
+                <div class="glass-subcard rounded-2xl p-4">
+                  <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-2">
+                    <span class="text-slate-200 flex items-center gap-2">
+                      <i class="fa-solid ${asp.icon} text-slate-400"></i>
+                      ${asp.label}
+                    </span>
+                    <span class="font-bold text-white">${asp.score}/25</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full ${asp.color} rounded-full transition-all duration-700" style="width: ${(asp.score / 25) * 100}%"></div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            <!-- Score Interpretation -->
+            <div class="glass-subcard rounded-2xl p-4 sm:p-5 mb-6">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Interpretasi Reflektif</div>
+              <p class="text-sm sm:text-base font-medium ${interpColor} leading-relaxed">
+                ${interpretation}
+              </p>
+              <p class="text-[11px] text-slate-500 mt-2">
+                *Catatan: Skor ini menggambarkan keterampilan komunikasi asertif selama simulasi, bukan diagnosis psikologis.
+              </p>
+            </div>
+
+            <!-- Core BK Quote Box -->
+            <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-indigo-950/90 via-slate-900 to-rose-950/50 border border-indigo-500/30 mb-6">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2">
+                <i class="fa-solid fa-quote-left"></i>
+                <span>Pesan Utama Layanan BK</span>
+              </div>
+              <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium">
+                “Kamu boleh menjadi orang yang baik tanpa harus selalu mengatakan iya. Kamu boleh peduli kepada orang lain tanpa mengabaikan dirimu sendiri. Dan yang paling penting, kamu tetap berharga meskipun tidak semua orang menyukai keputusanmu.”
+              </p>
+            </div>
+
+            <!-- Action & Share Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button onclick="shareResultSummary('${ending.code}: ${ending.title}', ${totalScore})"
+                class="py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg">
+                <i class="fa-solid fa-copy"></i>
+                <span>Salin Ringkasan Hasil</span>
+              </button>
+
+              <button onclick="shareGameLink()"
+                class="py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg">
+                <i class="fa-solid fa-share-nodes"></i>
+                <span>Bagikan Link Game</span>
+              </button>
+
+              <button onclick="startGame()"
+                class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-rotate-right"></i>
+                <span>Main Ulang</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function shareResultSummary(endingTitle, totalScore) {
+      const sr = Math.min(25, gameState.scores.selfRespect);
+      const ac = Math.min(25, gameState.scores.assertiveComm);
+      const gm = Math.min(25, gameState.scores.guiltMgmt);
+      const bk = Math.min(25, gameState.scores.boundaryKeep);
+
+      const summaryText =
+`🎮 SAY YES OR SAY NO? — Your Choice, Your Boundaries!
+🏆 Hasil: ${endingTitle}
+📊 Total Skor Asertif: ${totalScore}/100
+- Menghargai kebutuhan diri: ${sr}/25
+- Komunikasi asertif: ${ac}/25
+- Mengelola rasa bersalah: ${gm}/25
+- Mempertahankan batasan diri: ${bk}/25
+
+Coba mainkan simulasinya di sini: ${window.location.href}`;
+
+      copyTextToClipboard(
+        summaryText,
+        "Ringkasan hasil & link game disalin! Siap ditempel ke WhatsApp/Grup."
+      );
+    }
+  </script>
+</body>
+</html>
