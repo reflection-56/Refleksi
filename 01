@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAY YES OR SAY NO? — Your Choice, Your Boundaries!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Quicksand untuk nuansa Visual Novel hangat & ramah -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,500;0,600;0,700;0,800;0,900;1,600&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <!-- QR Code Generator Library untuk fitur Share ke Responden -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #fdf6f5;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    /* Animasi Transisi Layar & Karakter */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popScale {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    .animate-screen {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-pop {
+      animation: popScale 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Gaya Tombol Visual Novel */
+    .vn-btn {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 4px 0 rgba(190, 88, 114, 0.25);
+    }
+    .vn-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(190, 88, 114, 0.32);
+    }
+    .vn-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(190, 88, 114, 0.25);
+    }
+
+    .choice-card {
+      transition: all 0.22s ease;
+    }
+    .choice-card:hover {
+      transform: translateX(4px);
+    }
+
+    /* Background Tema per Level */
+    .bg-theme-cover {
+      background: linear-gradient(135deg, #fff0f3 0%, #ffe5ec 45%, #f3e8ff 100%);
+    }
+    .bg-theme-desk {
+      background: linear-gradient(180deg, #e0f2fe 0%, #fef3c7 100%);
+    }
+    .bg-theme-cafe {
+      background: linear-gradient(180deg, #ffedd5 0%, #fce7f3 100%);
+    }
+    .bg-theme-bedroom {
+      background: linear-gradient(180deg, #ede9fe 0%, #fae8ff 100%);
+    }
+    .bg-theme-chat {
+      background: linear-gradient(180deg, #dcfce7 0%, #e0f2fe 100%);
+    }
+    .bg-theme-group {
+      background: linear-gradient(180deg, #fef9c3 0%, #ffedd5 100%);
+    }
+
+    /* Custom Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(244, 114, 182, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-slate-800 bg-gradient-to-br from-rose-50 via-amber-50/60 to-purple-50">
+
+  <!-- Container Utama Game (Rasio nyaman untuk HP maupun Proyektor Kelas) -->
+  <div id="app-shell" class="w-full max-w-2xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-2 border-rose-100 overflow-hidden flex flex-col min-h-[600px] sm:min-h-[650px] relative">
+
+    <!-- Top Header / Status Bar -->
+    <header id="game-header" class="px-4 py-3 bg-white/90 border-b border-rose-100 flex items-center justify-between gap-2 z-20">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-rose-500 text-white font-black text-sm shadow-sm">
+          BK
+        </span>
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-rose-500 leading-none">Layanan Informasi BK</p>
+          <p id="header-subtitle" class="text-xs font-bold text-slate-600 mt-0.5">Say Yes or Say No?</p>
+        </div>
+      </div>
+
+      <!-- Progress Bar (Muncul saat Level 1-5) -->
+      <div id="progress-wrapper" class="hidden flex-1 max-w-[170px] sm:max-w-[220px] mx-2">
+        <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
+          <span id="level-indicator">Level 1/5</span>
+          <span id="progress-percent">20%</span>
+        </div>
+        <div class="w-full h-2.5 bg-rose-100 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-rose-400 to-pink-500 rounded-full transition-all duration-500" style="width: 20%"></div>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Header: Skor, Sound, Share -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div id="score-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 border border-amber-200 text-amber-800 text-xs font-extrabold">
+          <span>⭐</span>
+          <span id="score-value">0</span>
+        </div>
+
+        <button onclick="toggleSound()" id="sound-btn" title="Suara Efek" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 transition text-sm" aria-label="Toggle Suara">
+          🔊
+        </button>
+
+        <button onclick="openShareModal()" title="Bagikan Link Game ke Responden" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-bold text-xs flex items-center gap-1 transition">
+          <span>🔗</span>
+          <span class="hidden sm:inline">Share</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Area Konten Utama Dinamis (9 Halaman) -->
+    <main id="screen-container" class="flex-1 flex flex-col relative overflow-y-auto">
+      <!-- Konten dirender otomatis oleh JavaScript -->
+    </main>
+
+    <!-- Modal Pop-Up Feedback (Langkah 5: Interactivity Window) -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border-2 border-rose-100 animate-pop relative">
+        <div class="flex items-center justify-between mb-3">
+          <span id="fb-badge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide">
+            Respons Asertif (+10 Poin)
+          </span>
+          <span id="fb-emoji" class="text-3xl">🌟</span>
+        </div>
+
+        <h3 id="fb-title" class="text-xl font-extrabold text-slate-800 mb-2">
+          Pilihan yang Sehat!
+        </h3>
+
+        <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-100 text-slate-700 text-sm sm:text-base leading-relaxed font-semibold mb-4">
+          <p id="fb-text">Feedback akan muncul di sini.</p>
+        </div>
+
+        <div id="fb-tip-box" class="mb-5 flex items-start gap-2.5 text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+          <span class="text-base">💡</span>
+          <p id="fb-tip">Tips BK: Menghargai diri sendiri membantu menjaga kesehatan mentalmu.</p>
+        </div>
+
+        <button onclick="nextStep()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-base vn-btn flex items-center justify-center gap-2">
+          <span>Continue</span>
+          <span>➔</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Share Link & QR Code untuk Responden -->
+    <div id="share-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border-2 border-rose-100 animate-pop relative">
+        <button onclick="closeShareModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 flex items-center justify-center font-bold">
+          ✕
+        </button>
+
+        <div class="text-center mb-4">
+          <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-extrabold mb-2">
+            PUBLIKASI & BERBAGI KE RESPONDEN
+          </span>
+          <h3 class="text-xl font-extrabold text-slate-800">Bagikan Game BK Ini</h3>
+          <p class="text-xs text-slate-500 mt-1">
+            Responden dapat langsung bermain melalui HP masing-masing dengan memindai QR Code atau membuka tautan di bawah.
+          </p>
+        </div>
+
+        <!-- QR Code Container -->
+        <div class="flex flex-col items-center justify-center bg-rose-50/70 border border-rose-100 rounded-2xl p-4 mb-4">
+          <div id="qrcode-box" class="bg-white p-3 rounded-xl shadow-xs"></div>
+          <p class="text-[11px] font-bold text-rose-500 mt-2">Scan QR Code dengan kamera HP</p>
+        </div>
+
+        <!-- Input Link & Tombol Salin -->
+        <div class="mb-4">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Tautan Game:</label>
+          <div class="flex gap-2">
+            <input id="share-url-input" type="text" readonly class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-700 font-semibold focus:outline-none" />
+            <button onclick="copyGameLink()" id="copy-btn" class="px-4 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs transition shrink-0">
+              Salin Link
+            </button>
+          </div>
+          <p id="copy-status" class="text-xs font-bold text-emerald-600 mt-1.5 hidden">
+            ✅ Link berhasil disalin! Siap ditempel ke WhatsApp / Google Classroom / Zoom.
+          </p>
+        </div>
+
+        <!-- Catatan jika dibuka dari file lokal -->
+        <div id="local-file-note" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 leading-relaxed mb-3">
+          <strong>Info Hosting:</strong> Kamu sedang membuka file secara lokal. Agar link bisa diakses semua responden lewat internet, unggah file <code>index.html</code> ini ke <strong>GitHub Pages, Netlify Drop, atau Vercel</strong> (gratis dalam 1 menit), lalu bagikan URL-nya!
+        </div>
+
+        <button onclick="closeShareModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer Kecil -->
+  <footer class="mt-3 text-center text-[11px] text-slate-400 font-semibold">
+    Media Layanan Informasi Bimbingan dan Konseling • Topik: People Pleaser & Komunikasi Asertif
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. DATA MATERI PERMAINAN (9 HALAMAN SESUAI SKENARIO BK)
+    // =========================================================================
+    const LEVELS_DATA = [
+      {
+        level: 1,
+        category: "Friendship",
+        title: "Teman Meminta Bantuan",
+        themeClass: "bg-theme-desk",
+        sceneEmoji: "📚💻",
+        sceneLabel: "Suasana Meja Belajar • Deadline Besok",
+        characterMood: "stressed",
+        characterName: "Naya (Kamu)",
+        situation: "Kamu sedang sibuk mengerjakan tugas kuliah yang besok harus dikumpulkan. Tiba-tiba temanmu meminta bantuan mengerjakan tugasnya juga.",
+        question: "Apa yang akan kamu lakukan?",
+        choices: [
+          {
+            key: "A",
+            text: "Tetap membantu meskipun tugasku sendiri belum selesai.",
+            points: 0,
+            type: "people-pleaser",
+            badge: "Perlu Refleksi (0 Poin)",
+            feedbackTitle: "Mengabaikan Prioritas Diri",
+            feedback: "Kamu perlu belajar mempertimbangkan kebutuhan diri sendiri.",
+            tip: "Membantu teman itu baik, tetapi tanggung jawab utamamu saat ini adalah menyelesaikan tugasmu sendiri terlebih dahulu.",
+            moodAfter: "sad"
+          },
+          {
+            key: "B",
+            text: "Menolak dengan kasar karena merasa terganggu.",
+            points: 5,
+            type: "aggressive",
+            badge: "Perlu Dipertimbangkan (5 Poin)",
+            feedbackTitle: "Menolak Tanpa Empati",
+            feedback: "Kamu berhak menolak, tetapi perhatikan cara menyampaikan penolakan.",
+            tip: "Menolak dengan nada kasar dapat merusak hubungan pertemanan. Gunakan nada bicara yang tenang dan sopan.",
+            moodAfter: "neutral"
+          },
+          {
+            key: "C",
+            text: "Menjelaskan kondisiku dan menawarkan bantuan di waktu lain.",
+            points: 10,
+            type: "assertive",
+            badge: "Respons Asertif (+10 Poin)",
+            feedbackTitle: "Komunikasi Asertif yang Tepat!",
+            feedback: "Bagus! Ini merupakan contoh komunikasi asertif.",
+            tip: "Kamu jujur tentang kondisimu tanpa menyakiti perasaan teman, sekaligus tetap menunjukkan kepedulian.",
+            moodAfter: "happy"
+          }
+        ]
+      },
+      {
+        level: 2,
+        category: "Social Life",
+        title: "Diajak Pergi Teman",
+        themeClass: "bg-theme-cafe",
+        sceneEmoji: "🧋🌆",
+        sceneLabel: "Ajakan Nongkrong • Kondisi Tubuh Lelah",
+        characterMood: "tired",
+        characterName: "Naya (Kamu)",
+        situation: "Teman-temanmu mengajak pergi bersama, tetapi kamu sedang lelah dan ingin beristirahat. Kamu takut dianggap tidak asyik jika menolak.",
+        question: "Apa yang kamu pilih?",
+        choices: [
+          {
+            key: "A",
+            text: "Ikut saja meskipun sebenarnya tidak mau.",
+            points: 0,
+            type: "people-pleaser",
+            badge: "Perlu Refleksi (0 Poin)",
+            feedbackTitle: "Memaksakan Diri Demi Diterima",
+            feedback: "Jangan abaikan kebutuhan tubuh dan dirimu hanya untuk diterima.",
+            tip: "Teman yang baik akan memahami saat kamu butuh waktu untuk memulihkan energi.",
+            moodAfter: "sad"
+          },
+          {
+            key: "B",
+            text: "Menolak dengan mengatakan bahwa kamu sedang ingin istirahat.",
+            points: 10,
+            type: "assertive",
+            badge: "Respons Asertif (+10 Poin)",
+            feedbackTitle: "Jujur & Menghargai Diri!",
+            feedback: "Bagus! Kamu mampu menyampaikan kebutuhan diri dengan jujur dan asertif.",
+            tip: "Mengutamakan kesehatan fisik dan mental bukanlah sikap egois, melainkan bentuk self-care.",
+            moodAfter: "happy"
+          },
+          {
+            key: "C",
+            text: "Berbohong bahwa kamu sedang ada urusan lain.",
+            points: 5,
+            type: "avoidant",
+            badge: "Perlu Dipertimbangkan (5 Poin)",
+            feedbackTitle: "Menghindari Konflik dengan Alasan",
+            feedback: "Berbohong mungkin terasa lebih mudah, tetapi belajar mengungkapkan kebutuhan dengan jujur akan lebih sehat.",
+            tip: "Kamu tidak perlu membuat alasan palsu hanya untuk beristirahat. Kejujuran membangun kepercayaan diri.",
+            moodAfter: "neutral"
+          }
+        ]
+      },
+      {
+        level: 3,
+        category: "Emotional Awareness",
+        title: "Takut Mengecewakan",
+        themeClass: "bg-theme-bedroom",
+        sceneEmoji: "💭🛏️",
+        sceneLabel: "Kamar Pribadi • Rasa Bersalah Setelah Menolak",
+        characterMood: "worried",
+        characterName: "Naya (Kamu)",
+        situation: "Kamu tidak bisa memenuhi permintaan temanmu. Setelah menolak, kamu merasa bersalah dan terus memikirkan apakah temanmu akan marah.",
+        question: "Apa yang akan kamu lakukan?",
+        choices: [
+          {
+            key: "A",
+            text: "Meminta maaf berkali-kali dan akhirnya menyetujui permintaannya.",
+            points: 0,
+            type: "people-pleaser",
+            badge: "Perlu Refleksi (0 Poin)",
+            feedbackTitle: "Terjebak Rasa Bersalah",
+            feedback: "Kamu perlu belajar bahwa rasa bersalah tidak selalu berarti kamu melakukan kesalahan.",
+            tip: "Rasa tidak enak hati saat mulai menetapkan batasan adalah hal wajar, jangan biarkan hal itu membatalkan batasanmu.",
+            moodAfter: "sad"
+          },
+          {
+            key: "B",
+            text: "Mengingatkan diri bahwa menolak bukan berarti menjadi teman yang buruk.",
+            points: 10,
+            type: "assertive",
+            badge: "Respons Asertif (+10 Poin)",
+            feedbackTitle: "Kesadaran Emosi yang Sehat!",
+            feedback: "Tepat! Kamu sedang belajar menerima keputusan dan menghargai batasan diri.",
+            tip: "Setiap orang memiliki kapasitas masing-masing. Menolak secara wajar adalah bagian sehat dari pertemanan.",
+            moodAfter: "happy"
+          },
+          {
+            key: "C",
+            text: "Menghindari teman tersebut karena takut menghadapi reaksinya.",
+            points: 5,
+            type: "avoidant",
+            badge: "Perlu Dipertimbangkan (5 Poin)",
+            feedbackTitle: "Menghindar dari Komunikasi",
+            feedback: "Menghindar tidak menyelesaikan masalah. Cobalah komunikasi yang terbuka.",
+            tip: "Bersikaplah seperti biasa dan tetap ramah. Biasanya orang lain tidak semarah yang kita bayangkan.",
+            moodAfter: "neutral"
+          }
+        ]
+      },
+      {
+        level: 4,
+        category: "Personal Boundaries",
+        title: "Selalu Menjadi Tempat Curhat",
+        themeClass: "bg-theme-chat",
+        sceneEmoji: "📱💬",
+        sceneLabel: "Pesan Masuk Bertubi-tubi • Energi Emosional Terkuras",
+        characterMood: "tired",
+        characterName: "Naya (Kamu)",
+        situation: "Temanmu selalu menghubungimu untuk bercerita tentang masalahnya. Namun, kamu juga sedang memiliki masalah sendiri dan merasa kelelahan.",
+        question: "Apa yang kamu lakukan?",
+        choices: [
+          {
+            key: "A",
+            text: "Tetap mendengarkan semua ceritanya meskipun kelelahan.",
+            points: 0,
+            type: "people-pleaser",
+            badge: "Perlu Refleksi (0 Poin)",
+            feedbackTitle: "Kelelahan Emosional (Emotional Burnout)",
+            feedback: "Ingat, kamu juga membutuhkan waktu untuk memperhatikan kondisi diri.",
+            tip: "Kamu tidak bisa menuangkan air dari gelas yang kosong. Pulihkan dulu kondisimu sebelum membantu orang lain.",
+            moodAfter: "sad"
+          },
+          {
+            key: "B",
+            text: "Mengatakan bahwa kamu belum bisa mendengarkan sekarang dan akan menghubunginya ketika sudah siap.",
+            points: 10,
+            type: "assertive",
+            badge: "Respons Asertif (+10 Poin)",
+            feedbackTitle: "Personal Boundaries yang Sehat!",
+            feedback: "Tepat! Ini contoh personal boundaries yang sehat.",
+            tip: "Memberi jeda waktu menunjukkan bahwa kamu peduli namun tetap menjaga kapasitas emosionalmu.",
+            moodAfter: "happy"
+          },
+          {
+            key: "C",
+            text: "Mengabaikan seluruh pesannya tanpa penjelasan.",
+            points: 5,
+            type: "avoidant",
+            badge: "Perlu Dipertimbangkan (5 Poin)",
+            feedbackTitle: "Batasan Tanpa Kejelasan",
+            feedback: "Menetapkan batasan tetap perlu disertai komunikasi yang baik.",
+            tip: "Pesan singkat seperti 'Aku sedang butuh istirahat sebentar, nanti aku kabari ya' jauh lebih menenangkan bagi kedua pihak.",
+            moodAfter: "neutral"
+          }
+        ]
+      },
+      {
+        level: 5,
+        category: "Self Confidence",
+        title: "Takut Berbeda Pendapat",
+        themeClass: "bg-theme-group",
+        sceneEmoji: "🗣️👥",
+        sceneLabel: "Diskusi Kelompok • Perbedaan Ide",
+        characterMood: "worried",
+        characterName: "Naya (Kamu)",
+        situation: "Saat diskusi kelompok, semua teman setuju dengan suatu keputusan, tetapi kamu memiliki pendapat berbeda. Kamu takut pendapatmu membuat mereka tidak menyukaimu.",
+        question: "Apa yang kamu lakukan?",
+        choices: [
+          {
+            key: "A",
+            text: "Diam dan mengikuti keputusan teman.",
+            points: 5,
+            type: "passive",
+            badge: "Perlu Dipertimbangkan (5 Poin)",
+            feedbackTitle: "Memendam Suara Diri",
+            feedback: "Kamu boleh memiliki pendapat sendiri dan tidak harus selalu mengikuti orang lain.",
+            tip: "Ide yang berbeda sering kali justru menyelamatkan kelompok dari kesalahan keputusan.",
+            moodAfter: "neutral"
+          },
+          {
+            key: "B",
+            text: "Menyampaikan pendapat dengan sopan beserta alasannya.",
+            points: 10,
+            type: "assertive",
+            badge: "Respons Asertif (+10 Poin)",
+            feedbackTitle: "Percaya Diri & Saling Menghargai!",
+            feedback: "Bagus! Kamu menunjukkan sikap asertif dan menghargai pendapat orang lain.",
+            tip: "Berbeda pendapat bukan berarti bermusuhan. Penyampaian yang santun membuat orang lain lebih mudah menerima.",
+            moodAfter: "happy"
+          },
+          {
+            key: "C",
+            text: "Memaksakan pendapat agar semua mengikuti keinginanmu.",
+            points: 0,
+            type: "aggressive",
+            badge: "Kurang Tepat (0 Poin)",
+            feedbackTitle: "Bersikap Agresif",
+            feedback: "Asertif bukan berarti memaksakan kehendak, melainkan menyampaikan pendapat dengan saling menghargai.",
+            tip: "Keseimbangan komunikasi asertif adalah menghargai hak diri sendiri sekaligus menghargai hak orang lain.",
+            moodAfter: "sad"
+          }
+        ]
+      }
+    ];
+
+    const CHALLENGE_SUGGESTIONS = [
+      "Aku juga memiliki kebutuhan yang harus dihargai.",
+      "Aku berhak memiliki batasan.",
+      "Menolak bukan berarti aku orang yang jahat.",
+      "Aku tidak harus membuat semua orang selalu senang."
+    ];
+
+    // =========================================================================
+    // 2. STATE PERMAINAN
+    // =========================================================================
+    let gameState = {
+      screen: 1, // 1: Cover, 2: Petunjuk, 3..7: Level 1..5, 8: Final Challenge, 9: Hasil
+      score: 0,
+      answers: [],
+      reflectionStatement: "",
+      soundEnabled: true,
+      currentMood: "neutral"
+    };
+
+    // =========================================================================
+    // 3. AUDIO SYNTHESIZER (EFEK SUARA TANPA FILE EKSTERNAL)
+    // =========================================================================
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(type = "click") {
+      if (!gameState.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === "good") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.09); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.18); // G5
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === "medium") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(493.88, now + 0.1);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "low") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.linearRampToValueAtTime(290, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === "win") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.14, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+            o.start(now + idx * 0.1);
+            o.stop(now + idx * 0.1 + 0.35);
+          });
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir autoplay audio
+      }
+    }
+
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      document.getElementById("sound-btn").textContent = gameState.soundEnabled ? "🔊" : "🔇";
+      if (gameState.soundEnabled) playTone("click");
+    }
+
+    // =========================================================================
+    // 4. ILUSTRASI KARAKTER SVG KUSTOM (VISUAL NOVEL AVATAR)
+    // =========================================================================
+    function getCharacterSVG(mood = "neutral", sizeClass = "w-28 h-28 sm:w-32 sm:h-32") {
+      // Ekspresi mata dan mulut berdasarkan kondisi emosi karakter
+      let eyes = "";
+      let mouth = "";
+      let sweat = "";
+      let blush = `<ellipse cx="42" cy="64" rx="5" ry="2.8" fill="#fda4af" opacity="0.7"/>
+                   <ellipse cx="78" cy="64" rx="5" ry="2.8" fill="#fda4af" opacity="0.7"/>`;
+
+      if (mood === "happy" || mood === "confident") {
+        eyes = `
+          <path d="M40 54 Q45 48 50 54" stroke="#334155" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M70 54 Q75 48 80 54" stroke="#334155" stroke-width="3" fill="none" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M52 68 Q60 77 68 68" stroke="#e11d48" stroke-width="3" fill="#fecdd3" stroke-linecap="round"/>`;
+      } else if (mood === "stressed" || mood === "worried") {
+        eyes = `
+          <circle cx="45" cy="54" r="3.5" fill="#334155"/>
+          <circle cx="75" cy="54" r="3.5" fill="#334155"/>
+          <path d="M38 47 L50 50" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M82 47 L70 50" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M53 71 Q60 66 67 71" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+        sweat = `<path d="M87 43 Q91 50 87 54 Q83 50 87 43 Z" fill="#38bdf8"/>`;
+      } else if (mood === "tired") {
+        eyes = `
+          <path d="M39 54 L51 54" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          <path d="M69 54 L81 54" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+          <path d="M40 58 Q45 61 50 58" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+          <path d="M70 58 Q75 61 80 58" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+        `;
+        mouth = `<ellipse cx="60" cy="70" rx="4" ry="3" fill="#fb7185"/>`;
+      } else if (mood === "sad") {
+        eyes = `
+          <circle cx="45" cy="55" r="3.5" fill="#334155"/>
+          <circle cx="75" cy="55" r="3.5" fill="#334155"/>
+          <path d="M39 49 L49 47" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M81 49 L71 47" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M53 72 Q60 66 67 72" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+      } else {
+        // neutral
+        eyes = `
+          <circle cx="45" cy="54" r="3.8" fill="#334155"/>
+          <circle cx="46.2" cy="52.8" r="1.2" fill="#ffffff"/>
+          <circle cx="75" cy="54" r="3.8" fill="#334155"/>
+          <circle cx="76.2" cy="52.8" r="1.2" fill="#ffffff"/>
+        `;
+        mouth = `<path d="M54 69 Q60 73 66 69" stroke="#334155" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+      }
+
+      return `
+        <svg viewBox="0 0 120 120" class="${sizeClass} drop-shadow-md mx-auto">
+          <!-- Lingkaran Latar Avatar -->
+          <circle cx="60" cy="60" r="56" fill="#fff1f2" stroke="#fecdd3" stroke-width="3"/>
+          <!-- Rambut Belakang -->
+          <path d="M26 60 C24 30, 96 30, 94 60 L96 95 C80 102, 40 102, 24 95 Z" fill="#4c1d95"/>
+          <!-- Baju / Bahu -->
+          <path d="M32 106 C36 88, 84 88, 88 106 Z" fill="#fb7185"/>
+          <path d="M48 89 L60 99 L72 89" fill="#ffffff"/>
+          <!-- Leher -->
+          <rect x="53" y="77" width="14" height="14" rx="5" fill="#fde68a"/>
+          <!-- Wajah -->
+          <rect x="33" y="34" width="54" height="48" rx="24" fill="#fef3c7"/>
+          <!-- Poni Rambut -->
+          <path d="M32 50 C34 26, 86 26, 88 50 C78 40, 66 44, 60 36 C52 45, 42 40, 32 50 Z" fill="#5b21b6"/>
+          <!-- Jepit Rambut Lucu -->
+          <rect x="74" y="36" width="10" height="4" rx="2" fill="#fbbf24" transform="rotate(18 74 36)"/>
+          ${blush}
+          ${eyes}
+          ${mouth}
+          ${sweat}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. RENDERING SETIAP HALAMAN (HALAMAN 1 SAMPAI 9)
+    // =========================================================================
+    function updateHeaderUI() {
+      const progressWrapper = document.getElementById("progress-wrapper");
+      const scoreBadge = document.getElementById("score-badge");
+      const scoreValue = document.getElementById("score-value");
+      const levelIndicator = document.getElementById("level-indicator");
+      const progressPercent = document.getElementById("progress-percent");
+      const progressBar = document.getElementById("progress-bar");
+      const headerSubtitle = document.getElementById("header-subtitle");
+
+      scoreValue.textContent = `${gameState.score} Poin`;
+
+      if (gameState.screen >= 3 && gameState.screen <= 7) {
+        const currentLvl = gameState.screen - 2;
+        const pct = currentLvl * 20;
+        progressWrapper.classList.remove("hidden");
+        scoreBadge.classList.remove("hidden");
+        scoreBadge.classList.add("flex");
+        levelIndicator.textContent = `Level ${currentLvl}/5`;
+        progressPercent.textContent = `${pct}%`;
+        progressBar.style.width = `${pct}%`;
+        headerSubtitle.textContent = LEVELS_DATA[currentLvl - 1].category;
+      } else if (gameState.screen === 8) {
+        progressWrapper.classList.add("hidden");
+        scoreBadge.classList.remove("hidden");
+        scoreBadge.classList.add("flex");
+        headerSubtitle.textContent = "Final Challenge";
+      } else if (gameState.screen === 9) {
+        progressWrapper.classList.add("hidden");
+        scoreBadge.classList.remove("hidden");
+        scoreBadge.classList.add("flex");
+        headerSubtitle.textContent = "Hasil & Refleksi";
+      } else {
+        progressWrapper.classList.add("hidden");
+        scoreBadge.classList.add("hidden");
+        scoreBadge.classList.remove("flex");
+        headerSubtitle.textContent = "Say Yes or Say No?";
+      }
+    }
+
+    function renderScreen() {
+      updateHeaderUI();
+      const container = document.getElementById("screen-container");
+
+      // HALAMAN 1: COVER GAME
+      if (gameState.screen === 1) {
+        container.innerHTML = `
+          <div class="flex-1 bg-theme-cover p-6 sm:p-8 flex flex-col items-center justify-center text-center animate-screen">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-rose-200 text-rose-600 text-xs font-extrabold tracking-wider uppercase shadow-xs mb-4">
+              <span>🎓</span>
+              <span>BIMBINGAN DAN KONSELING PRESENTATION</span>
+            </div>
+
+            <!-- Ilustrasi Visual Novel Cover -->
+            <div class="relative mb-4 animate-float">
+              ${getCharacterSVG("confident", "w-32 h-32 sm:w-36 sm:h-36")}
+              <span class="absolute -left-8 top-4 px-3 py-1 rounded-full bg-emerald-500 text-white font-black text-xs shadow-md -rotate-12">
+                YES!
+              </span>
+              <span class="absolute -right-8 top-4 px-3 py-1 rounded-full bg-rose-500 text-white font-black text-xs shadow-md rotate-12">
+                NO!
+              </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl font-black text-slate-800 tracking-tight leading-tight">
+              SAY <span class="text-emerald-600">YES</span> OR SAY <span class="text-rose-500">NO?</span>
+            </h1>
+            <h2 class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1">
+              Your Choice, Your Boundaries!
+            </h2>
+
+            <p class="mt-3 max-w-md text-sm sm:text-base text-slate-600 font-semibold italic bg-white/75 px-4 py-2.5 rounded-2xl border border-rose-100">
+              "Can you make a choice without feeling guilty?"
+            </p>
+
+            <div class="mt-6 flex flex-col sm:flex-row gap-3 w-full max-w-sm">
+              <button onclick="goToScreen(2)" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-base vn-btn flex items-center justify-center gap-2">
+                <span>Mulai Bermain</span>
+                <span>▶</span>
+              </button>
+              <button onclick="openShareModal()" class="py-3.5 px-4 rounded-2xl bg-white hover:bg-rose-50 text-rose-600 border-2 border-rose-200 font-extrabold text-sm transition flex items-center justify-center gap-1.5">
+                <span>🔗</span>
+                <span>Link Responden</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // HALAMAN 2: PETUNJUK PERMAINAN
+      if (gameState.screen === 2) {
+        container.innerHTML = `
+          <div class="flex-1 bg-white p-6 sm:p-8 flex flex-col justify-between animate-screen">
+            <div>
+              <div class="flex items-center gap-3 mb-4">
+                <span class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl font-black">
+                  📖
+                </span>
+                <div>
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-rose-500">Panduan Singkat</span>
+                  <h2 class="text-2xl font-black text-slate-800">Cara Bermain</h2>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 mb-5">
+                ${[
+                  "Pemain membaca cerita situasi sehari-hari yang diberikan.",
+                  "Pemain memilih salah satu respons: A, B, atau C.",
+                  "Game akan menampilkan feedback otomatis dari setiap pilihanmu.",
+                  "Pemain melanjutkan perjalanan ke situasi berikutnya (Level 1–5).",
+                  "Di akhir permainan, kamu akan mengikuti Final Challenge dan mendapatkan refleksi."
+                ].map((step, i) => `
+                  <div class="flex items-start gap-3 p-3 rounded-2xl bg-rose-50/70 border border-rose-100">
+                    <span class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                      ${i + 1}
+                    </span>
+                    <p class="text-sm font-bold text-slate-700 leading-snug">${step}</p>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+                <span class="text-2xl">🎯</span>
+                <div>
+                  <p class="text-xs font-extrabold uppercase text-amber-700">Target Permainan</p>
+                  <p class="text-sm font-bold text-slate-700 mt-0.5">
+                    Membantu mengenali perilaku <em>people pleasing</em> dan belajar menerapkan <strong>komunikasi asertif</strong> secara sehat.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 flex gap-3">
+              <button onclick="goToScreen(1)" class="px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm transition">
+                ← Kembali
+              </button>
+              <button onclick="startGame()" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-base vn-btn flex items-center justify-center gap-2">
+                <span>Masuk ke Level 01</span>
+                <span>🚀</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // HALAMAN 3 - 7: LEVEL 01 SAMPAI LEVEL 05
+      if (gameState.screen >= 3 && gameState.screen <= 7) {
+        const lvlData = LEVELS_DATA[gameState.screen - 3];
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col animate-screen">
+            <!-- Area Visual Scene (Background + Karakter Visual Novel) -->
+            <div class="${lvlData.themeClass} px-5 pt-4 pb-5 border-b border-rose-100 relative">
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-3 py-1 rounded-full bg-white/90 text-rose-600 text-xs font-extrabold shadow-xs">
+                  LEVEL 0${lvlData.level} • ${lvlData.category}
+                </span>
+                <span class="px-2.5 py-1 rounded-full bg-white/80 text-slate-600 text-[11px] font-bold">
+                  ${lvlData.sceneEmoji} ${lvlData.sceneLabel}
+                </span>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-center gap-4 mt-2">
+                <div class="shrink-0 animate-float">
+                  ${getCharacterSVG(lvlData.characterMood, "w-24 h-24 sm:w-28 sm:h-28")}
+                </div>
+
+                <!-- Kotak Dialog Cerita -->
+                <div class="flex-1 bg-white/95 backdrop-blur-xs rounded-2xl p-4 shadow-md border border-rose-100 relative">
+                  <div class="inline-block px-2.5 py-0.5 rounded-lg bg-rose-500 text-white text-[11px] font-extrabold mb-1.5">
+                    ${lvlData.title}
+                  </div>
+                  <p class="text-sm sm:text-[15px] text-slate-700 font-bold leading-relaxed">
+                    "${lvlData.situation}"
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Area Pilihan Jawaban A, B, C -->
+            <div class="flex-1 bg-white p-5 sm:p-6 flex flex-col justify-center">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-rose-500 mb-3 flex items-center gap-1.5">
+                <span>🤔</span>
+                <span>${lvlData.question}</span>
+              </p>
+
+              <div class="space-y-3">
+                ${lvlData.choices.map((choice) => `
+                  <button
+                    onclick="selectChoice(${lvlData.level - 1}, '${choice.key}')"
+                    class="w-full text-left p-3.5 sm:p-4 rounded-2xl bg-slate-50 hover:bg-rose-50 border-2 border-slate-200 hover:border-rose-400 transition flex items-start gap-3.5 choice-card group"
+                  >
+                    <span class="w-8 h-8 rounded-xl bg-white group-hover:bg-rose-500 text-rose-600 group-hover:text-white border border-rose-200 font-black text-sm flex items-center justify-center shrink-0 transition shadow-2xs">
+                      ${choice.key}
+                    </span>
+                    <span class="text-sm sm:text-[15px] font-bold text-slate-700 group-hover:text-slate-900 leading-snug pt-0.5">
+                      ${choice.text}
+                    </span>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // HALAMAN 8: FINAL CHALLENGE
+      if (gameState.screen === 8) {
+        container.innerHTML = `
+          <div class="flex-1 bg-theme-cover p-6 sm:p-8 flex flex-col justify-between animate-screen">
+            <div>
+              <div class="text-center mb-5">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-black tracking-wider uppercase mb-2">
+                  🏆 FINAL CHALLENGE
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+                  THE POWER OF SAYING NO!
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 font-semibold mt-1">
+                  Sebelum melihat hasil akhir, tuliskan afirmasi batasan dirimu sendiri!
+                </p>
+              </div>
+
+              <div class="bg-white rounded-3xl p-5 shadow-md border-2 border-rose-100 mb-4">
+                <label for="reflection-input" class="block text-sm sm:text-base font-extrabold text-rose-600 mb-2">
+                  Lengkapi kalimat berikut:
+                </label>
+                <p class="text-sm sm:text-base font-extrabold text-slate-800 bg-rose-50 p-3 rounded-xl border border-rose-100 mb-3">
+                  "Aku tidak harus selalu mengatakan iya karena ...."
+                </p>
+
+                <textarea
+                  id="reflection-input"
+                  rows="3"
+                  placeholder="Tulis alasanmu di sini atau pilih inspirasi di bawah..."
+                  class="w-full p-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-rose-400 focus:bg-white focus:outline-none text-sm font-bold text-slate-700 transition"
+                >${gameState.reflectionStatement}</textarea>
+
+                <!-- Pilihan Cepat (Inspirasi Jawaban) -->
+                <div class="mt-3">
+                  <p class="text-[11px] font-extrabold text-slate-400 uppercase mb-2">
+                    Atau klik salah satu inspirasi afirmasi:
+                  </p>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${CHALLENGE_SUGGESTIONS.map((item) => `
+                      <button
+                        type="button"
+                        onclick="fillChallengeSuggestion('${item.replace(/'/g, "\\'")}')"
+                        class="text-left text-xs font-bold px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                      >
+                        + ${item}
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button
+              onclick="submitFinalChallenge()"
+              class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-base vn-btn flex items-center justify-center gap-2"
+            >
+              <span>Selesaikan & Lihat Refleksi Akhir</span>
+              <span>✨</span>
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // HALAMAN 9: HASIL DAN REFLEKSI AKHIR
+      if (gameState.screen === 9) {
+        const finalSentence = gameState.reflectionStatement.trim()
+          ? `Aku tidak harus selalu mengatakan iya karena ${gameState.reflectionStatement.trim().replace(/^karena\s+/i, "")}`
+          : "Aku tidak harus selalu mengatakan iya karena aku juga memiliki kebutuhan dan batasan yang harus dihargai.";
+
+        // Kategori pemahaman BK (non-klinis / edukatif)
+        let scoreCategory = "";
+        let scoreDesc = "";
+        if (gameState.score >= 40) {
+          scoreCategory = "Komunikator Asertif Hebat! 🌟";
+          scoreDesc = "Kamu sudah sangat memahami pentingnya menghargai kebutuhan diri sendiri sekaligus tetap menghormati orang lain.";
+        } else if (gameState.score >= 25) {
+          scoreCategory = "Sedang Bertumbuh Membangun Batasan 🌱";
+          scoreDesc = "Kamu mulai mengenali kapan harus berkata tidak, namun terkadang rasa sungkan atau takut masih muncul. Terus berlatih ya!";
+        } else {
+          scoreCategory = "Saatnya Lebih Sayang pada Diri Sendiri 💛";
+          scoreDesc = "Kamu cenderung mendahulukan kenyamanan orang lain hingga mengabaikan kebutuhanmu sendiri. Ingat, perasaanmu juga berharga!";
+        }
+
+        container.innerHTML = `
+          <div class="flex-1 bg-theme-cover p-5 sm:p-7 flex flex-col justify-between animate-screen">
+            <div>
+              <!-- Header Selamat -->
+              <div class="text-center mb-4">
+                <div class="inline-block animate-float mb-2">
+                  ${getCharacterSVG("happy", "w-24 h-24")}
+                </div>
+                <span class="block text-xs font-black tracking-widest uppercase text-rose-500">
+                  CONGRATULATIONS!
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800">
+                  YOU COMPLETED THE GAME!
+                </h2>
+                <p class="text-xs sm:text-sm font-bold text-slate-600 mt-0.5">
+                  You've learned that your needs matter too.
+                </p>
+              </div>
+
+              <!-- Kartu Skor & Apresiasi Edukatif -->
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-100 mb-3.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-2.5">
+                  <div>
+                    <span class="text-[11px] font-extrabold uppercase text-slate-400">Skor Pemahaman Asertif</span>
+                    <p class="text-base font-black text-rose-600">${scoreCategory}</p>
+                  </div>
+                  <div class="px-3.5 py-1.5 rounded-2xl bg-amber-100 border border-amber-200 text-amber-800 font-black text-lg">
+                    ${gameState.score}<span class="text-xs font-bold">/50</span>
+                  </div>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
+                  ${scoreDesc}
+                </p>
+                <p class="text-[11px] text-slate-400 italic mt-2">
+                  *Catatan: Skor ini hanya untuk refleksi pembelajaran dalam permainan, bukan diagnosis psikologis.
+                </p>
+              </div>
+
+              <!-- Komitmen Diri dari Final Challenge -->
+              <div class="bg-emerald-50/90 rounded-2xl p-4 border border-emerald-200 mb-3.5">
+                <p class="text-[11px] font-extrabold uppercase text-emerald-700 mb-1">
+                  ✍️ Komitmen Batasan Dirimu:
+                </p>
+                <p class="text-sm font-extrabold text-slate-800 italic">
+                  "${finalSentence}"
+                </p>
+              </div>
+
+              <!-- Your Final Reflection & Remember -->
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-100">
+                <p class="text-xs font-extrabold uppercase text-rose-500 mb-1">
+                  💖 Your Final Reflection
+                </p>
+                <p class="text-sm font-bold text-slate-700 italic mb-3">
+                  "Membantu orang lain adalah hal baik, tetapi menghargai diri sendiri juga merupakan hal yang penting."
+                </p>
+
+                <p class="text-xs font-extrabold uppercase text-slate-500 mb-1.5">Remember:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-bold text-slate-700">
+                  <div class="flex items-center gap-2 bg-rose-50/80 px-3 py-2 rounded-xl">
+                    <span>🛡️</span><span>You have the right to say no.</span>
+                  </div>
+                  <div class="flex items-center gap-2 bg-rose-50/80 px-3 py-2 rounded-xl">
+                    <span>💗</span><span>Your feelings matter.</span>
+                  </div>
+                  <div class="flex items-center gap-2 bg-rose-50/80 px-3 py-2 rounded-xl">
+                    <span>🚧</span><span>Set healthy boundaries.</span>
+                  </div>
+                  <div class="flex items-center gap-2 bg-rose-50/80 px-3 py-2 rounded-xl">
+                    <span>🌷</span><span>Be kind, but don't forget yourself.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tombol Main Lagi & Bagikan Link ke Responden -->
+            <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+              <button onclick="resetGame()" class="flex-1 py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 border-2 border-slate-200 font-extrabold text-sm transition flex items-center justify-center gap-2">
+                <span>🔄</span>
+                <span>Main Lagi</span>
+              </button>
+              <button onclick="openShareModal()" class="flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-extrabold text-sm vn-btn flex items-center justify-center gap-2">
+                <span>🔗</span>
+                <span>Bagikan Game ke Responden</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+    }
+
+    // =========================================================================
+    // 6. LOGIKA INTERAKSI GAME & MODAL FEEDBACK
+    // =========================================================================
+    function goToScreen(screenNum) {
+      playTone("click");
+      gameState.screen = screenNum;
+      renderScreen();
+    }
+
+    function startGame() {
+      playTone("click");
+      gameState.score = 0;
+      gameState.answers = [];
+      gameState.reflectionStatement = "";
+      gameState.screen = 3;
+      renderScreen();
+    }
+
+    function resetGame() {
+      playTone("click");
+      gameState.score = 0;
+      gameState.answers = [];
+      gameState.reflectionStatement = "";
+      gameState.screen = 1;
+      renderScreen();
+    }
+
+    function selectChoice(levelIndex, choiceKey) {
+      const levelObj = LEVELS_DATA[levelIndex];
+      const selected = levelObj.choices.find((c) => c.key === choiceKey);
+      if (!selected) return;
+
+      // Tambah skor
+      gameState.score += selected.points;
+      gameState.answers.push({
+        level: levelObj.level,
+        choice: choiceKey,
+        points: selected.points
+      });
+
+      // Mainkan efek suara sesuai poin
+      if (selected.points === 10) playTone("good");
+      else if (selected.points === 5) playTone("medium");
+      else playTone("low");
+
+      // Tampilkan modal feedback (Interactivity Window)
+      const modal = document.getElementById("feedback-modal");
+      const badge = document.getElementById("fb-badge");
+      const emoji = document.getElementById("fb-emoji");
+      const title = document.getElementById("fb-title");
+      const text = document.getElementById("fb-text");
+      const tip = document.getElementById("fb-tip");
+
+      badge.textContent = selected.badge;
+      title.textContent = selected.feedbackTitle;
+      text.textContent = selected.feedback;
+      tip.textContent = `Insight BK: ${selected.tip}`;
+
+      // Warna badge sesuai jenis respons
+      badge.className = "px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ";
+      if (selected.points === 10) {
+        badge.classList.add("bg-emerald-100", "text-emerald-700");
+        emoji.textContent = "🌟";
+      } else if (selected.points === 5) {
+        badge.classList.add("bg-amber-100", "text-amber-700");
+        emoji.textContent = "🤔";
+      } else {
+        badge.classList.add("bg-rose-100", "text-rose-700");
+        emoji.textContent = "💛";
+      }
+
+      updateHeaderUI();
+      modal.classList.remove("hidden");
+    }
+
+    function nextStep() {
+      playTone("click");
+      document.getElementById("feedback-modal").classList.add("hidden");
+      if (gameState.screen < 8) {
+        gameState.screen += 1;
+        renderScreen();
+      }
+    }
+
+    function fillChallengeSuggestion(text) {
+      playTone("click");
+      const input = document.getElementById("reflection-input");
+      if (input) {
+        input.value = text;
+        gameState.reflectionStatement = text;
+      }
+    }
+
+    function submitFinalChallenge() {
+      const input = document.getElementById("reflection-input");
+      if (input) {
+        gameState.reflectionStatement = input.value;
+      }
+      playTone("win");
+      gameState.screen = 9;
+      renderScreen();
+    }
+
+    // =========================================================================
+    // 7. FITUR SHARE LINK & QR CODE UNTUK RESPONDEN
+    // =========================================================================
+    let qrGenerated = false;
+
+    function openShareModal() {
+      playTone("click");
+      const modal = document.getElementById("share-modal");
+      const urlInput = document.getElementById("share-url-input");
+      const qrBox = document.getElementById("qrcode-box");
+      const localNote = document.getElementById("local-file-note");
+      const copyStatus = document.getElementById("copy-status");
+
+      copyStatus.classList.add("hidden");
+
+      const currentUrl = window.location.href;
+      urlInput.value = currentUrl;
+
+      // Tampilkan info helpful jika dijalankan dari file lokal (file://)
+      if (currentUrl.startsWith("file://") || currentUrl.includes("localhost") || currentUrl.includes("127.0.0.1")) {
+        localNote.classList.remove("hidden");
+      } else {
+        localNote.classList.add("hidden");
+      }
+
+      // Generate QR Code secara otomatis
+      qrBox.innerHTML = "";
+      try {
+        new QRCode(qrBox, {
+          text: currentUrl,
+          width: 150,
+          height: 150,
+          colorDark: "#be123c",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        qrBox.innerHTML = `<p class="text-xs text-slate-500 p-4">QR siap saat link online aktif</p>`;
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeShareModal() {
+      playTone("click");
+      document.getElementById("share-modal").classList.add("hidden");
+    }
+
+    function copyGameLink() {
+      playTone("good");
+      const urlInput = document.getElementById("share-url-input");
+      const copyStatus = document.getElementById("copy-status");
+      const copyBtn = document.getElementById("copy-btn");
+
+      urlInput.select();
+      urlInput.setSelectionRange(0, 99999);
+
+      // Gunakan execCommand('copy') agar aman di berbagai browser & iframe
+      try {
+        document.execCommand("copy");
+      } catch (err) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(urlInput.value);
+        }
+      }
+
+      copyStatus.classList.remove("hidden");
+      copyBtn.textContent = "Tersalin!";
+      setTimeout(() => {
+        copyBtn.textContent = "Salin Link";
+      }, 2500);
+    }
+
+    // Inisialisasi aplikasi saat halaman dimuat
+    window.onload = function () {
+      renderScreen();
+    };
+  </script>
+</body>
+</html>
